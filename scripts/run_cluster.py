@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Launch a genuine multi-process MemCloud cluster (1 primary + 2 independent read replicas).
+"""Launch a genuine multi-process 24base cluster (1 primary + 2 independent read replicas).
 
 Each node runs as its own OS process (separate PID, port, Python GIL, and RAM)
 sharing immutable SHA-256 verified version snapshots in DATA_DIR/versions/.
@@ -39,7 +39,7 @@ def wait_healthy(url: str, timeout: float = 15.0) -> dict | None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run real multi-process MemCloud cluster")
+    parser = argparse.ArgumentParser(description="Run real multi-process 24base cluster")
     parser.add_argument("--base-port", type=int, default=8000)
     parser.add_argument("--replicas", type=int, default=2)
     parser.add_argument("--data-dir", type=str, default=str(PROJECT_ROOT / "data_cluster"))
@@ -59,8 +59,8 @@ def main() -> int:
         env = {
             **os.environ,
             "DATA_DIR": str(data_dir),
-            "MEMCLOUD_NODE_ID": node_id,
-            "MEMCLOUD_ROLE": role,
+            "BASE24_NODE_ID": node_id,
+            "BASE24_ROLE": role,
             "PYTHONPATH": str(PROJECT_ROOT),
             **extra_env,
         }
@@ -82,7 +82,7 @@ def main() -> int:
         for i in range(1, args.replicas + 1):
             spawn(f"replica-{i}", "replica", args.base_port + i, {})
 
-        print(f"Starting MemCloud cluster (1 primary + {args.replicas} replicas)...")
+        print(f"Starting 24base cluster (1 primary + {args.replicas} replicas)...")
         for nid, url, _ in procs:
             info = wait_healthy(url)
             if not info:
@@ -90,19 +90,19 @@ def main() -> int:
             print(f"  [UP] {nid:10s} url={url} pid={info['pid']} role={info['role']} backend={info['simd_backend']}")
 
         # Seed demo dataset on primary & commit immutable version v1
-        api_key = (os.getenv("MEMCLOUD_API_KEY") or "").strip()
+        api_key = (os.getenv("BASE24_API_KEY") or "").strip()
         auth_headers = {"X-API-Key": api_key} if api_key else {}
         with httpx.Client(timeout=30.0, headers=auth_headers) as client:
-            seed = client.post(f"{primary_url}/memcloud/demo/seed", json={"num_vectors": 180, "dim": 32})
+            seed = client.post(f"{primary_url}/24base/demo/seed", json={"num_vectors": 180, "dim": 32})
             seed.raise_for_status()
             ver = seed.json().get("version", {}).get("version") or seed.json().get("current_version", 1)
             print(f"\nPrimary committed immutable version v{ver}")
 
             # Trigger independent replica processes to atomically reload v{ver} from shared snapshot store
             for nid, url, _ in procs[1:]:
-                r = client.post(f"{url}/memcloud/versions/{ver}/reload")
+                r = client.post(f"{url}/24base/versions/{ver}/reload")
                 r.raise_for_status()
-                ni = client.get(f"{url}/memcloud/node-info").json()
+                ni = client.get(f"{url}/24base/node-info").json()
                 print(
                     f"  [SYNCED] {nid:10s} pid={ni['pid']} version=v{ni['current_version']} "
                     f"chunks={ni['chunks']} reload_ms={r.json()['reload_time_ms']}"
@@ -112,7 +112,7 @@ def main() -> int:
             libs = client.get(f"{primary_url}/libraries/").json()
             target_lib = libs[0]["id"]
             emb = client.post(
-                f"{primary_url}/memcloud/embed-local",
+                f"{primary_url}/24base/embed-local",
                 json={"text": "cloud dataset shard", "dim": libs[0]["embedding_dim"] or 32},
             ).json()["embedding"]
 
@@ -131,7 +131,7 @@ def main() -> int:
                 if not match:
                     raise RuntimeError(f"Replica {nid} diverged from primary!")
 
-        print(f"\nCluster ready! Console: {primary_url}/  |  Live probe: {primary_url}/memcloud/cluster/live-probe")
+        print(f"\nCluster ready! Console: {primary_url}/  |  Live probe: {primary_url}/24base/cluster/live-probe")
         if args.verify_only:
             print("VERIFY_ONLY_PASS: All independent OS processes verified consistent.")
             return 0

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MemCloud — 3D In-Memory Engine</title>
+  <title>24base — 3D In-Memory Engine</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23171B20'/%3E%3Cpolygon points='16,6 26,11.5 26,20.5 16,26 6,20.5 6,11.5' fill='none' stroke='%23A6BEDE' stroke-width='2'/%3E%3Cpolygon points='16,6 26,11.5 16,17 6,11.5' fill='%23224B8F'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -17,7 +17,7 @@
           <polygon points="3,7 12,12 12,22 3,17" fill="#171B20"/>
           <polygon points="21,7 12,12 12,22 21,17" fill="#4A5058"/>
         </svg>
-        <span>MEMCLOUD</span>
+        <span>24BASE</span>
       </a>
 
       <nav class="nav" role="tablist" aria-label="Console views">
@@ -33,7 +33,7 @@
       <div class="topbar-right">
         <span class="status-text mono" id="top-status">v0 · 3/3</span>
         <div class="btn-group" style="gap:4px;flex-wrap:nowrap">
-          <input id="api-key-input" type="password" placeholder="API key…" aria-label="MemCloud API Key" autocomplete="off" style="width:108px;height:28px;padding:3px 8px;font-size:12px;font-family:var(--mono);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xs)">
+          <input id="api-key-input" type="password" placeholder="API key…" aria-label="24base API Key" autocomplete="off" style="width:108px;height:28px;padding:3px 8px;font-size:12px;font-family:var(--mono);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xs)">
           <button class="btn btn-sm btn-ghost" id="btn-api-key-save" type="button" title="Save or clear API key in browser storage">Unlock</button>
         </div>
         <button class="btn btn-sm btn-ghost" id="btn-open-cmd" type="button" aria-label="Command palette">⌘K</button>
@@ -50,9 +50,9 @@
   <!-- ══════════════════════════════════════════════════
        1. FULL-VIEWPORT INTERACTIVE 3D STUDIO STAGE
        ══════════════════════════════════════════════════ -->
-  <section class="view active" id="view-overview" aria-label="Interactive 3D MemCloud Stage">
+  <section class="view active" id="view-overview" aria-label="Interactive 3D 24base Stage">
     <div class="stage-3d" id="stage-3d">
-      <canvas id="canvas-3d" aria-label="Interactive 3D model of MemCloud. Drag to orbit, scroll to zoom, click any part to inspect."></canvas>
+      <canvas id="canvas-3d" aria-label="Interactive 3D model of 24base. Drag to orbit, scroll to zoom, click any part to inspect."></canvas>
 
       <!-- Top-left scene caption (frameless directly on studio floor) -->
       <div class="hud hud-tl">
@@ -131,7 +131,7 @@
       <div class="wb-head">
         <div>
           <h1>Live Head-to-Head Race</h1>
-          <p>Streams the same queries simultaneously against SQLite on disk and MemCloud in RAM over Server-Sent Events.</p>
+          <p>Streams the same queries simultaneously against SQLite on disk and 24base in RAM over Server-Sent Events.</p>
         </div>
         <div class="btn-group">
           <span class="pill pill-neutral" id="race-status">Ready</span>
@@ -153,15 +153,15 @@
             <div class="race-track"><div class="race-bar sqlite" id="race-bar-sqlite" style="width:0%"></div></div>
           </div>
           <div class="race-lane">
-            <div class="race-lane-head"><span class="race-name">MemCloud Float32 SIMD (100% exact)</span><span class="race-metrics"><span class="pill pill-ok hidden" id="race-spd-simd"></span><strong id="race-ms-simd">0.00 ms</strong> · <span id="race-kb-simd">—</span></span></div>
+            <div class="race-lane-head"><span class="race-name">24base Float32 SIMD (100% exact)</span><span class="race-metrics"><span class="pill pill-ok hidden" id="race-spd-simd"></span><strong id="race-ms-simd">0.00 ms</strong> · <span id="race-kb-simd">—</span></span></div>
             <div class="race-track"><div class="race-bar simd" id="race-bar-simd" style="width:0%"></div></div>
           </div>
           <div class="race-lane">
-            <div class="race-lane-head"><span class="race-name">MemCloud INT8 Compact (1 B/dim)</span><span class="race-metrics"><span class="pill pill-ok hidden" id="race-spd-int8"></span><strong id="race-ms-int8">0.00 ms</strong> · <span id="race-kb-int8">—</span></span></div>
+            <div class="race-lane-head"><span class="race-name">24base INT8 Compact (1 B/dim)</span><span class="race-metrics"><span class="pill pill-ok hidden" id="race-spd-int8"></span><strong id="race-ms-int8">0.00 ms</strong> · <span id="race-kb-int8">—</span></span></div>
             <div class="race-track"><div class="race-bar int8" id="race-bar-int8" style="width:0%"></div></div>
           </div>
           <div class="race-lane">
-            <div class="race-lane-head"><span class="race-name">MemCloud Repeat Query Cache</span><span class="race-metrics"><span class="pill pill-ok hidden" id="race-spd-cache"></span><strong id="race-ms-cache">0.000 ms</strong> · <span>instant</span></span></div>
+            <div class="race-lane-head"><span class="race-name">24base Repeat Query Cache</span><span class="race-metrics"><span class="pill pill-ok hidden" id="race-spd-cache"></span><strong id="race-ms-cache">0.000 ms</strong> · <span>instant</span></span></div>
             <div class="race-track"><div class="race-bar cache" id="race-bar-cache" style="width:0%"></div></div>
           </div>
         </div>
@@ -436,7 +436,7 @@
       <span class="kbd">Esc</span>
     </div>
     <div class="cmd-list" id="cmd-list" role="listbox"></div>
-    <div class="cmd-footer"><span>Keys: 1–7 views · ↑/↓ move · Enter run</span><span>MEMCLOUD</span></div>
+    <div class="cmd-footer"><span>Keys: 1–7 views · ↑/↓ move · Enter run</span><span>24BASE</span></div>
   </dialog>
 
   <div class="toast-region" id="toast-region" aria-live="polite"></div>

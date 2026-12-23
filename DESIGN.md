@@ -1,5 +1,5 @@
 ---
-name: MemCloud 3D Studio Engine
+name: 24base 3D Studio Engine
 description: Full-viewport daylight industrial-studio 3D interactive machine with razor-thin hairline CAD chrome, Bahnschrift display typography, zero external CDN dependencies, and live backend-driven simulations.
 colors:
   studio: "#E6E6E2"
@@ -36,7 +36,7 @@ rounded:
   md: "6px"
 ---
 
-# Design System: MemCloud 3D Studio Engine
+# Design System: 24base 3D Studio Engine
 
 ## Overview
 A tactile, offline-safe **3D hardware maquette** staged on a cool-stone daylight cyclorama (`#E4E6E8` → `#CED3D9`) paired with crisp flat CAD workbench views:
@@ -46,5 +46,5 @@ A tactile, offline-safe **3D hardware maquette** staged on a cool-stone daylight
   2. `Compress`: Extruded 3D storage monoliths whose exact heights match live measured KB across all 5 formats.
   3. `Vectors`: Real high-dimensional library vectors projected to 3D via PCA; clicking any sphere fires a real `/chunks/search` query with 3D similarity tethers and a slide-in `Cache HIT/MISS` inspector.
   4. `Cluster`: Clickable 3D primary + 3 replica towers connected by curved 3D arcs carrying live request spheres; clicking a tower physically drops it offline and reroutes packets away.
-  5. `Crash`: Live `POST /memcloud/restart` shatter → SHA-256 verification cube → magnetic atomic reassembly sequence.
+  5. `Crash`: Live `POST /24base/restart` shatter → SHA-256 verification cube → magnetic atomic reassembly sequence.
 - **Anti-AI Discipline:** Replaces generic rounded SaaS pill bars, centered headlines, and white drop-shadow card grids with a razor-thin `50px` architectural hairline header, `Bahnschrift` industrial type, frameless telemetry, and a slide-in inspector drawer that opens only on interaction.

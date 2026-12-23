@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════
-   MemCloud 3D Studio Engine — Collector's Hardware Edition
+   24base 3D Studio Engine — Collector's Hardware Edition
    Zero-dependency real-time interactive 3D studio maquette.
      - Medium-format warm limestone infinity-cove cyclorama + micro film grain
      - Real extruded 3D anodized turntable plinth with degree engravings
@@ -145,7 +145,7 @@
     edge: '#29636C',
   };
 
-  class MemCloud3DEngine {
+  class Base243DEngine {
     constructor(canvas, callbacks = {}) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
@@ -990,6 +990,6 @@
     }
   }
 
-  window.MemCloud3D = MemCloud3DEngine;
-  window.MEMCLOUD_CAT_COLORS = CAT_COLORS;
+  window.Base243D = Base243DEngine;
+  window.BASE24_CAT_COLORS = CAT_COLORS;
 })();

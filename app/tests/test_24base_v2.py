@@ -1,4 +1,4 @@
-"""Tests for MemCloud v2 upgrades: Float32 SIMD, inverted metadata index, disk spill, and live cluster."""
+"""Tests for 24base v2 upgrades: Float32 SIMD, inverted metadata index, disk spill, and live cluster."""
 
 from __future__ import annotations
 
@@ -151,7 +151,7 @@ def test_cold_chunk_disk_spill_and_transparent_reload():
     )
 
     # Spill cold vectors to .f32 binary files on disk
-    sp = client.post("/memcloud/memory/spill", json={"max_chunks": 200})
+    sp = client.post("/24base/memory/spill", json={"max_chunks": 200})
     assert sp.status_code == 200
     assert sp.json()["spilled_count"] >= 6
     assert sp.json()["stats"]["spill"]["spilled_chunks"] >= 6
@@ -169,15 +169,15 @@ def test_cold_chunk_disk_spill_and_transparent_reload():
 
 def test_benchmark_ablation_ladder_beats_sqlite_ram_and_speed():
     r = client.post(
-        "/memcloud/benchmarks/run",
+        "/24base/benchmarks/run",
         json={"num_vectors": 400, "dim": 32, "num_queries": 30, "k": 10},
     )
     assert r.status_code == 200
     data = r.json()
     engines = {item["engine"]: item for item in data["results"]}
-    assert "MemCloud Float32 SIMD" in engines
-    assert "MemCloud Python-Linear" in engines
-    simd = engines["MemCloud Float32 SIMD"]
+    assert "24base Float32 SIMD" in engines
+    assert "24base Python-Linear" in engines
+    simd = engines["24base Float32 SIMD"]
     sqlite = engines["SQLite Disk Baseline"]
 
     assert simd["recall_at_k_pct"] == 100.0
@@ -192,9 +192,9 @@ def test_node_info_and_health_expose_pid_and_simd():
     assert isinstance(h["pid"], int) and h["pid"] > 0
     assert "float32" in h["simd_backend"]
 
-    ni = client.get("/memcloud/node-info").json()
+    ni = client.get("/24base/node-info").json()
     assert ni["pid"] == h["pid"]
     assert "current_version" in ni
 
-    pr = client.get("/memcloud/cluster/live-probe").json()
+    pr = client.get("/24base/cluster/live-probe").json()
     assert "configured" in pr

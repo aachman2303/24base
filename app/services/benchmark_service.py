@@ -1,4 +1,4 @@
-"""MemCloud Benchmark Service: 9-row ablation ladder vs persisted SQLite disk baseline."""
+"""24base Benchmark Service: 9-row ablation ladder vs persisted SQLite disk baseline."""
 
 from __future__ import annotations
 
@@ -150,7 +150,7 @@ def _summarize_engine(
 
 
 class BenchmarkService:
-    """Runs reproducible benchmarks comparing SQLite baseline against MemCloud engines."""
+    """Runs reproducible benchmarks comparing SQLite baseline against 24base engines."""
 
     def __init__(self) -> None:
         self.last_result: dict[str, Any] | None = None
@@ -177,7 +177,7 @@ class BenchmarkService:
         )
 
         # ── 1. Disk-backed SQLite baseline (persisted DB, JSON vectors, full scan) ──
-        with tempfile.TemporaryDirectory(prefix="memcloud_bench_") as tmpdir:
+        with tempfile.TemporaryDirectory(prefix="24base_bench_") as tmpdir:
             db_path = Path(tmpdir) / "baseline.sqlite3"
             t0 = time.perf_counter()
             conn = sqlite3.connect(str(db_path))
@@ -217,7 +217,7 @@ class BenchmarkService:
             100.0,
         )
 
-        # ── 2. MemCloud Linear (Pure Python list[float] — ablation baseline) ──
+        # ── 2. 24base Linear (Pure Python list[float] — ablation baseline) ──
         tracemalloc.start()
         t0 = time.perf_counter()
         linear = LinearIndex(metric="cosine")
@@ -236,7 +236,7 @@ class BenchmarkService:
             truth_ids.append([cid for cid, _ in res])
 
         linear_summary = _summarize_engine(
-            "MemCloud Python-Linear",
+            "24base Python-Linear",
             "linear",
             "cosine",
             linear_build_ms,
@@ -245,7 +245,7 @@ class BenchmarkService:
             100.0,
         )
 
-        # ── 3. MemCloud Float32 SIMD (Contiguous binary matrix + BLAS GEMV) ──
+        # ── 3. 24base Float32 SIMD (Contiguous binary matrix + BLAS GEMV) ──
         t0 = time.perf_counter()
         vec_idx = VectorizedFloat32Index(metric="cosine")
         vec_idx.build(vectors, ids)
@@ -262,7 +262,7 @@ class BenchmarkService:
         # Compact float32 payload footprint (+ slim ID overhead)
         compact_ram_bytes = vec_idx.raw_matrix_bytes() + num_vectors * 48
         vec_summary = _summarize_engine(
-            "MemCloud Float32 SIMD",
+            "24base Float32 SIMD",
             "vectorized",
             "cosine",
             vec_build_ms,
@@ -271,7 +271,7 @@ class BenchmarkService:
             _recall_at_k(truth_ids, vec_preds),
         )
 
-        # ── 3b. MemCloud INT8 Scalar Quantized (1 byte/dim — ~4x smaller than float32!) ──
+        # ── 3b. 24base INT8 Scalar Quantized (1 byte/dim — ~4x smaller than float32!) ──
         t0 = time.perf_counter()
         int8_idx = QuantizedInt8Index()
         int8_idx.build(vectors, ids)
@@ -285,7 +285,7 @@ class BenchmarkService:
             int8_preds.append([cid for cid, _ in res])
 
         int8_summary = _summarize_engine(
-            "MemCloud INT8 SQ8",
+            "24base INT8 SQ8",
             "quantized_int8",
             "cosine",
             int8_build_ms,
@@ -294,7 +294,7 @@ class BenchmarkService:
             _recall_at_k(truth_ids, int8_preds),
         )
 
-        # ── 3c. MemCloud 1-Bit Binary Hamming (1 bit/dim — ~32x smaller vector bytes!) ──
+        # ── 3c. 24base 1-Bit Binary Hamming (1 bit/dim — ~32x smaller vector bytes!) ──
         t0 = time.perf_counter()
         bin_idx = BinaryHammingIndex()
         bin_idx.build(vectors, ids)
@@ -308,7 +308,7 @@ class BenchmarkService:
             bin_preds.append([cid for cid, _ in res])
 
         bin_summary = _summarize_engine(
-            "MemCloud 1-Bit Hamming",
+            "24base 1-Bit Hamming",
             "binary_hamming",
             "cosine",
             bin_build_ms,
@@ -317,7 +317,7 @@ class BenchmarkService:
             _recall_at_k(truth_ids, bin_preds),
         )
 
-        # ── 4. MemCloud KD-Tree (Euclidean, exact spatial pruning) ──
+        # ── 4. 24base KD-Tree (Euclidean, exact spatial pruning) ──
         vec_euc = VectorizedFloat32Index(metric="euclidean")
         vec_euc.build(vectors, ids)
         euc_truth = [[cid for cid, _ in vec_euc.query(q, k)] for q in queries]
@@ -335,7 +335,7 @@ class BenchmarkService:
             kd_preds.append([cid for cid, _ in res])
 
         kd_summary = _summarize_engine(
-            "MemCloud KD-Tree",
+            "24base KD-Tree",
             "kdtree",
             "euclidean",
             kd_build_ms,
@@ -344,7 +344,7 @@ class BenchmarkService:
             _recall_at_k(euc_truth, kd_preds),
         )
 
-        # ── 5. MemCloud LSH (Cosine, 8x8 multi-probe) ──
+        # ── 5. 24base LSH (Cosine, 8x8 multi-probe) ──
         t0 = time.perf_counter()
         lsh = LSHIndex(num_planes=8, num_tables=8, seed=seed, max_probe_bits=8)
         lsh.build(vectors, ids)
@@ -358,7 +358,7 @@ class BenchmarkService:
             lsh_preds.append([cid for cid, _ in res])
 
         lsh_summary = _summarize_engine(
-            "MemCloud LSH",
+            "24base LSH",
             "lsh",
             "cosine",
             lsh_build_ms,
@@ -367,7 +367,7 @@ class BenchmarkService:
             _recall_at_k(truth_ids, lsh_preds),
         )
 
-        # ── 5b. MemCloud HNSW (Cosine, Hierarchical Navigable Small World) ──
+        # ── 5b. 24base HNSW (Cosine, Hierarchical Navigable Small World) ──
         t0 = time.perf_counter()
         hnsw = HNSWIndex(
             metric="cosine",
@@ -387,7 +387,7 @@ class BenchmarkService:
             hnsw_preds.append([cid for cid, _ in res])
 
         hnsw_summary = _summarize_engine(
-            "MemCloud HNSW",
+            "24base HNSW",
             "hnsw",
             "cosine",
             hnsw_build_ms,
@@ -396,7 +396,7 @@ class BenchmarkService:
             _recall_at_k(truth_ids, hnsw_preds),
         )
 
-        # ── 6. MemCloud Query Cache (Hot Repeat Workload) ──
+        # ── 6. 24base Query Cache (Hot Repeat Workload) ──
         cache_map: dict[int, list[tuple[str, float]]] = {}
         cache_lats: list[float] = []
         for qi, q in enumerate(queries):
@@ -407,7 +407,7 @@ class BenchmarkService:
             cache_lats.append((time.perf_counter() - qt0) * 1000.0)
 
         cache_summary = _summarize_engine(
-            "MemCloud Query Cache",
+            "24base Query Cache",
             "query-cache",
             "cosine",
             0.0,

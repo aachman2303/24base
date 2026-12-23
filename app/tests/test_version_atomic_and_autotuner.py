@@ -230,7 +230,7 @@ def test_cluster_sync_uses_cow_atomic_swap(tmp_path: Path) -> None:
 def test_startup_autoload_latest_and_corrupted_fallback(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    data_dir = tmp_path / "memcloud_data"
+    data_dir = tmp_path / "24base_data"
     versions_dir = data_dir / "versions"
     versions_dir.mkdir(parents=True, exist_ok=True)
 
@@ -276,7 +276,7 @@ def test_startup_autoload_latest_and_corrupted_fallback(
 
     # Phase 2: simulate fresh restart with VectorDBService using isolated settings.data_dir
     monkeypatch.setattr(settings, "data_dir", data_dir)
-    monkeypatch.setenv("MEMCLOUD_AUTOLOAD_VERSION", "true")
+    monkeypatch.setenv("BASE24_AUTOLOAD_VERSION", "true")
 
     repo_disabled = InMemoryRepository(spill_dir=data_dir / "spill")
     svc_disabled = VectorDBService(repo=repo_disabled, autoload=False)

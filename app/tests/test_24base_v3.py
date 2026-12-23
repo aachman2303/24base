@@ -1,4 +1,4 @@
-"""Tests for MemCloud v3 showstoppers: INT8 SQ8, 1-Bit Hamming, MemSQL, Diff, Tamper Demo, SSE Race."""
+"""Tests for 24base v3 showstoppers: INT8 SQ8, 1-Bit Hamming, MemSQL, Diff, Tamper Demo, SSE Race."""
 
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ def test_memsql_hybrid_and_groupby_and_errors():
 
     # Hybrid Vector + SQL query
     r = client.post(
-        "/memcloud/sql",
+        "/24base/sql",
         json={
             "query": (
                 "SELECT text, region, score FROM memsql-test-lib "
@@ -79,7 +79,7 @@ def test_memsql_hybrid_and_groupby_and_errors():
 
     # GROUP BY aggregation
     g = client.post(
-        "/memcloud/sql",
+        "/24base/sql",
         json={"query": "SELECT category, COUNT(*) FROM memsql-test-lib GROUP BY category"},
     )
     assert g.status_code == 200
@@ -87,10 +87,10 @@ def test_memsql_hybrid_and_groupby_and_errors():
     assert counts == {"cloud": 2, "storage": 1}
 
     # Invalid syntax -> 400; missing library -> 404
-    assert client.post("/memcloud/sql", json={"query": "DROP TABLE foo"}).status_code == 400
+    assert client.post("/24base/sql", json={"query": "DROP TABLE foo"}).status_code == 400
     assert (
         client.post(
-            "/memcloud/sql", json={"query": "SELECT * FROM no-such-lib LIMIT 1"}
+            "/24base/sql", json={"query": "SELECT * FROM no-such-lib LIMIT 1"}
         ).status_code
         == 404
     )
@@ -106,30 +106,30 @@ def test_version_diff_and_bitflip_tamper_demo():
         f"/libraries/{lib_id}/chunks",
         json={"document_id": doc_id, "text": "v1-chunk", "embedding": [1.0, 0.0]},
     )
-    v1 = client.post("/memcloud/versions", json={"label": "diff-v1"}).json()["version"]
+    v1 = client.post("/24base/versions", json={"label": "diff-v1"}).json()["version"]
 
     client.post(
         f"/libraries/{lib_id}/chunks",
         json={"document_id": doc_id, "text": "v2-added", "embedding": [0.0, 1.0]},
     )
-    v2 = client.post("/memcloud/versions", json={"label": "diff-v2"}).json()["version"]
+    v2 = client.post("/24base/versions", json={"label": "diff-v2"}).json()["version"]
 
-    diff = client.get(f"/memcloud/versions/diff?from_v={v1}&to_v={v2}")
+    diff = client.get(f"/24base/versions/diff?from_v={v1}&to_v={v2}")
     assert diff.status_code == 200
     assert diff.json()["chunks"]["added_count"] == 1
 
-    tamper = client.post(f"/memcloud/versions/{v2}/tamper-demo")
+    tamper = client.post(f"/24base/versions/{v2}/tamper-demo")
     assert tamper.status_code == 200
     tdata = tamper.json()
     assert tdata["tamper_detected"] is True
     assert tdata["original_intact"] is True
     assert tdata["http_status_on_reload"] == 409
-    assert client.get(f"/memcloud/versions/{v2}/verify").json()["valid"] is True
+    assert client.get(f"/24base/versions/{v2}/verify").json()["valid"] is True
 
 
 def test_live_race_sse_stream():
     with client.stream(
-        "GET", "/memcloud/race/stream?num_vectors=120&dim=16&num_queries=10&k=5"
+        "GET", "/24base/race/stream?num_vectors=120&dim=16&num_queries=10&k=5"
     ) as resp:
         assert resp.status_code == 200
         assert "text/event-stream" in resp.headers["content-type"]

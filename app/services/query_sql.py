@@ -1,4 +1,4 @@
-"""MemSQL: Safe zero-dependency SQL-like hybrid query parser & executor over MemCloud.
+"""MemSQL: Safe zero-dependency SQL-like hybrid query parser & executor over 24base.
 
 Supports:
   - SELECT <cols|*> FROM <library_name> [SIMILAR TO '<text>'] [WHERE <cond> (AND <cond>)*] [ORDER BY score|field ASC|DESC] [LIMIT N]
@@ -80,7 +80,7 @@ def _parse_where(clause: Optional[str]) -> tuple[dict[str, str], list[dict[str, 
 
 
 def execute_memsql(service: Any, query: str) -> dict[str, Any]:
-    """Parse and execute a safe read-only MemSQL query directly on MemCloud."""
+    """Parse and execute a safe read-only MemSQL query directly on 24base."""
     t0 = time.perf_counter()
     match = _SELECT_RE.match(query)
     if not match:

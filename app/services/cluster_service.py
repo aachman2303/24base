@@ -1,4 +1,4 @@
-"""MemCloud Distributed Read Replica Simulator (in-process multi-node topology)."""
+"""24base Distributed Read Replica Simulator (in-process multi-node topology)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from app.services.index_service import IndexService
 
 @dataclass
 class ReplicaNode:
-    """Represents a single node (primary or read replica) in the MemCloud cluster."""
+    """Represents a single node (primary or read replica) in the 24base cluster."""
 
     node_id: str
     role: str  # "primary" | "replica"

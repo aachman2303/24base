@@ -1,4 +1,4 @@
-"""MemCloud Memory Manager: compact float32 accounting, LRU/LFU eviction, and disk spill tiering."""
+"""24base Memory Manager: compact float32 accounting, LRU/LFU eviction, and disk spill tiering."""
 
 from __future__ import annotations
 

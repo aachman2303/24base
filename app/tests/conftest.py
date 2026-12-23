@@ -1,4 +1,4 @@
-"""Pytest session isolation for MemCloud DATA_DIR and service container."""
+"""Pytest session isolation for 24base DATA_DIR and service container."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def pytest_configure(config: pytest.Config) -> None:
     """Isolate settings.data_dir before test modules import app.main / TestClient."""
     global _ISOLATED_DATA_DIR
     base = _pick_temp_base()
-    tmp_dir = Path(tempfile.mkdtemp(prefix="memcloud_pytest_", dir=base)).resolve()
+    tmp_dir = Path(tempfile.mkdtemp(prefix="24base_pytest_", dir=base)).resolve()
     _ISOLATED_DATA_DIR = tmp_dir
 
     os.environ["DATA_DIR"] = str(tmp_dir)

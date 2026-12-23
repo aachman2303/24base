@@ -1,4 +1,4 @@
-"""Custom exceptions for the MemCloud vector database application."""
+"""Custom exceptions for the 24base vector database application."""
 
 from __future__ import annotations
 

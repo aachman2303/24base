@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routers import admin, embed, libraries, memcloud
+from app.api.routers import admin, embed, libraries, base24
 from app.core import configure_logging
 from app.vector_index import HAS_NUMPY
 
@@ -24,7 +24,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="MemCloud — In-Memory Vector & Data Engine (PS-10)",
+        title="24base — In-Memory Vector & Data Engine (PS-10)",
         version="2.0.0",
         lifespan=lifespan,
     )
@@ -34,10 +34,10 @@ def create_app() -> FastAPI:
         return JSONResponse(
             {
                 "status": "ok",
-                "service": "memcloud",
+                "service": "24base",
                 "pid": os.getpid(),
-                "role": os.getenv("MEMCLOUD_ROLE", "primary"),
-                "node_id": os.getenv("MEMCLOUD_NODE_ID", "primary"),
+                "role": os.getenv("BASE24_ROLE", "primary"),
+                "node_id": os.getenv("BASE24_NODE_ID", "primary"),
                 "simd_backend": (
                     "numpy-float32-simd" if HAS_NUMPY else "array-float32-stdlib"
                 ),
@@ -47,7 +47,7 @@ def create_app() -> FastAPI:
     app.include_router(libraries.router, prefix="/libraries", tags=["libraries"])
     app.include_router(admin.router, prefix="/admin", tags=["admin"])
     app.include_router(embed.router, prefix="/embeddings", tags=["embeddings"])
-    app.include_router(memcloud.router, prefix="/memcloud", tags=["memcloud"])
+    app.include_router(base24.router, prefix="/24base", tags=["24base"])
 
     if WEB_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")

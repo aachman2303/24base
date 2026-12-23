@@ -1,4 +1,4 @@
-"""MemCloud Version Manager: immutable versioned datasets, checksums, and atomic reload."""
+"""24base Version Manager: immutable versioned datasets, checksums, and atomic reload."""
 
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ class VersionManager:
         self._lock = Lock()
         self._reload_lock = Lock()
         self._executor = ThreadPoolExecutor(
-            max_workers=1, thread_name_prefix="memcloud-version-cow"
+            max_workers=1, thread_name_prefix="24base-version-cow"
         )
         self._current_version: int = 0
         self._manifest: list[dict[str, Any]] = []

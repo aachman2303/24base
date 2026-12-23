@@ -43,7 +43,7 @@ class VectorDBService:
         self.chunks = ChunkService(self.repository, self.indices, self.memory)
         self.snapshots = SnapshotService(self.repository, self.indices)
 
-        # MemCloud PS-10 services
+        # 24base PS-10 services
         self.versions = VersionManager(
             self.repository, self.indices, memory_manager=self.memory
         )
@@ -59,7 +59,7 @@ class VectorDBService:
         should_autoload = (
             autoload
             if autoload is not None
-            else os.getenv("MEMCLOUD_AUTOLOAD_VERSION", "true").lower()
+            else os.getenv("BASE24_AUTOLOAD_VERSION", "true").lower()
             in ("1", "true", "yes", "on")
         )
         if should_autoload:

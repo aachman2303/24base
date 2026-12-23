@@ -11,7 +11,7 @@
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](./Dockerfile)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.116.1-009688.svg)](./requirements.txt)
 [![NumPy](https://img.shields.io/badge/NumPy-2.5.5-013243.svg)](./requirements.txt)
-[![API Routes](https://img.shields.io/badge/OpenAPI-52%20routes-0F6A5F.svg)](./postman/memcloud.postman_collection.json)
+[![API Routes](https://img.shields.io/badge/OpenAPI-52%20routes-0F6A5F.svg)](./postman/24base.postman_collection.json)
 
 </div>
 
@@ -24,7 +24,7 @@
 It targets backend engineers and systems evaluators who need predictable sub-millisecond reads, strict RAM budgets, and consistent recovery after restarts without paid external APIs or heavy cloud lock-in.
 
 **What makes 24base different:**
-- **Self-tuning index selection:** `POST /memcloud/autotune` benchmarks all 7 index engines against your exact `memory_limit_kb` and `min_recall_pct` targets, then switches your library to the fastest qualifying winner.
+- **Self-tuning index selection:** `POST /24base/autotune` benchmarks all 7 index engines against your exact `memory_limit_kb` and `min_recall_pct` targets, then switches your library to the fastest qualifying winner.
 - **Smaller in RAM than disk:** Contiguous `int8` SQ8 shrinks vectors **14.01×** versus SQLite JSON at `99.33%` Recall@10; packed `1-bit` Hamming hits **64.78×** compression at `10,000 × 128D`.
 - **Zero-tear atomic swaps:** Copy-on-write background builds stage new data and indices off-lock, then flip pointers atomically under ordered locks—verified across **35,415 concurrent reads with 0 torn reads**.
 - **Built-in crash & tamper safety:** Immutable SHA-256 snapshots (`DATA_DIR/versions/v{N}.json`) reject corrupted reloads (`HTTP 409`), skip damaged files on boot, and auto-load the latest valid version on startup.
@@ -40,12 +40,12 @@ It targets backend engineers and systems evaluators who need predictable sub-mil
 | **Disk query latency** (`10k × 128D`) | SQLite parses JSON text: **481.2 ms** p50 (`2.1 QPS`) | Float32 SIMD: **0.4372 ms** p50 (**1,100.7× faster**, `2,225.3 QPS`) |
 | **Naive RAM bloat** (`500 × 32D`) | Python `list[float]`: **578.96 KB** (2.1× *larger* than disk) | INT8 SQ8: **25.39 KB** (**10.87× smaller** than SQLite, `99.25%` recall) |
 | **Post-filtered empty results** | Top-k runs before filtering and drops valid matches | `filter_mode="auto"` uses O(1) inverted posting lists with exact fallback |
-| **Guessing index parameters** | Manual trial-and-error between speed, RAM, and recall | One `POST /memcloud/autotune` call measures all 7 engines and picks the winner |
+| **Guessing index parameters** | Manual trial-and-error between speed, RAM, and recall | One `POST /24base/autotune` call measures all 7 engines and picks the winner |
 | **Live data reloads** | Readers observe empty or half-rebuilt indices | Copy-on-write build off-lock + atomic pointer swap (**0 torn reads**) |
 
 ### Measured Benchmarks vs. SQLite Disk Baseline
 
-Reproducible via `POST /memcloud/benchmarks/run` or the **Benchmarks** tab (`seed=42`, `k=10`, `numpy-float32-simd` + `numpy-hnsw-graph`):
+Reproducible via `POST /24base/benchmarks/run` or the **Benchmarks** tab (`seed=42`, `k=10`, `numpy-float32-simd` + `numpy-hnsw-graph`):
 
 **`500 × 32D` (40 queries)**
 
@@ -100,17 +100,17 @@ Open `http://127.0.0.1:8000/` for the interactive 3D console, `/docs` for Swagge
 
 ```bash
 # Seed demo libraries, indices, and replicas
-curl -X POST http://127.0.0.1:8000/memcloud/demo/seed \
+curl -X POST http://127.0.0.1:8000/24base/demo/seed \
   -H "Content-Type: application/json" \
   -d '{"num_vectors": 240, "dim": 32}'
 
 # Auto-tune: pick the fastest cosine index under 128 KB with >= 98% Recall@10
-curl -X POST http://127.0.0.1:8000/memcloud/autotune \
+curl -X POST http://127.0.0.1:8000/24base/autotune \
   -H "Content-Type: application/json" \
   -d '{"memory_limit_kb": 128, "min_recall_pct": 98.0, "metric": "cosine"}'
 
 # Run a hybrid vector + SQL metadata query
-curl -X POST http://127.0.0.1:8000/memcloud/sql \
+curl -X POST http://127.0.0.1:8000/24base/sql \
   -H "Content-Type: application/json" \
   -d "{\"query\": \"SELECT text, category, region, score FROM simd-float32-catalog SIMILAR TO 'cloud dataset shard' WHERE region LIKE 'us-%' AND tier = 'hot' LIMIT 5\"}"
 ```
@@ -133,15 +133,15 @@ docker compose -f docker-compose.cluster.yml up --build
 [`app/services/autotuner_service.py`](./app/services/autotuner_service.py) tests `linear`, `vectorized`, `quantized_int8`, `binary_hamming`, `lsh`, `kdtree`, and `hnsw` live against metric compatibility, RAM budget, and Recall@k floor (`apply_to_library: true` swaps a target library immediately). HNSW in [`app/vector_index/hnsw.py`](./app/vector_index/hnsw.py) uses native `hnswlib` when installed and falls back transparently to a deterministic multi-layer NumPy graph (`numpy-hnsw-graph`).
 
 ### 2. Versioned Atomic Swaps, Tamper Proof & Startup Autoload
-[`app/services/version_manager.py`](./app/services/version_manager.py), [`app/repositories/memory.py`](./app/repositories/memory.py), and [`app/services/index_service.py`](./app/services/index_service.py) build new snapshots and indices off-lock via copy-on-write, then rebind live pointers atomically under ordered write locks (`_swap_epoch`). Snapshots carry canonical SHA-256 checksums (`HTTP 409` on mismatch), use collision-safe filenames in [`app/services/snapshot_service.py`](./app/services/snapshot_service.py) (microseconds + monotonic sequence + UUID6), and auto-load the latest valid version on startup (`MEMCLOUD_AUTOLOAD_VERSION=true`).
+[`app/services/version_manager.py`](./app/services/version_manager.py), [`app/repositories/memory.py`](./app/repositories/memory.py), and [`app/services/index_service.py`](./app/services/index_service.py) build new snapshots and indices off-lock via copy-on-write, then rebind live pointers atomically under ordered write locks (`_swap_epoch`). Snapshots carry canonical SHA-256 checksums (`HTTP 409` on mismatch), use collision-safe filenames in [`app/services/snapshot_service.py`](./app/services/snapshot_service.py) (microseconds + monotonic sequence + UUID6), and auto-load the latest valid version on startup (`BASE24_AUTOLOAD_VERSION=true`).
 
 ### 3. Hybrid `MemSQL`, Inverted Posting Lists & 3-Tier Memory Spill
 [`app/vector_index/inverted.py`](./app/vector_index/inverted.py) indexes metadata incrementally for `eq`, `ne`, `in`, `prefix`, `contains`, and range predicates; [`app/services/query_sql.py`](./app/services/query_sql.py) layers safe read-only SQL (`SIMILAR TO`, `WHERE`, `GROUP BY`, `COUNT(*)`) over the same locked snapshot. Under RAM pressure, [`app/services/memory_manager.py`](./app/services/memory_manager.py) reclaims memory in three tiers: query cache flush → cold index eviction → binary `.f32` cold-vector disk spill with transparent fault-in on read (`lru`, `lfu`, or strict `HTTP 507`).
 
 ### 4. Offline 3D Studio Console, Auth & Developer Parity
-[`app/web/`](./app/web/) ships a zero-CDN 3D studio (`mem3d.js`: `Stack`, `Compress`, `Vectors` 3D PCA, `Cluster` click-to-failover, `Crash` recovery) plus 6 engineering tabs (`Live Race` SSE, `Search Lab`, `Memory`, `Recovery`, `Cluster`, `Benchmarks`). When `MEMCLOUD_API_KEY` is set, [`app/core/security.py`](./app/core/security.py) enforces `X-API-Key` or `Authorization: Bearer` (`401`/`403`) across 29/53 destructive, admin, restore, write, embedding, and autotune routes—supported in [`sdk/client.py`](./sdk/client.py) and [`postman/memcloud.postman_collection.json`](./postman/memcloud.postman_collection.json) (52/52 OpenAPI parity).
+[`app/web/`](./app/web/) ships a zero-CDN 3D studio (`mem3d.js`: `Stack`, `Compress`, `Vectors` 3D PCA, `Cluster` click-to-failover, `Crash` recovery) plus 6 engineering tabs (`Live Race` SSE, `Search Lab`, `Memory`, `Recovery`, `Cluster`, `Benchmarks`). When `BASE24_API_KEY` is set, [`app/core/security.py`](./app/core/security.py) enforces `X-API-Key` or `Authorization: Bearer` (`401`/`403`) across 29/53 destructive, admin, restore, write, embedding, and autotune routes—supported in [`sdk/client.py`](./sdk/client.py) and [`postman/24base.postman_collection.json`](./postman/24base.postman_collection.json) (52/52 OpenAPI parity).
 
-> **Naming note:** Internal route prefixes (`/memcloud/*`), environment variables (`MEMCLOUD_API_KEY`, `MEMCLOUD_AUTOLOAD_VERSION`), and existing filenames retain their original identifiers for compatibility with tests, SDK, and Postman imports.
+> **Naming note:** Internal route prefixes (`/24base/*`), environment variables (`BASE24_API_KEY`, `BASE24_AUTOLOAD_VERSION`), and existing filenames retain their original identifiers for compatibility with tests, SDK, and Postman imports.
 
 ---
 
@@ -149,7 +149,7 @@ docker compose -f docker-compose.cluster.yml up --build
 
 ```text
 app/
-  api/routers/        # /libraries, /admin, /embeddings, /memcloud
+  api/routers/        # /libraries, /admin, /embeddings, /24base
   core/               # config, constants, exceptions, locks, security
   domain/             # entities & Pydantic DTOs
   repositories/       # in-memory store with COW snapshot & atomic swap

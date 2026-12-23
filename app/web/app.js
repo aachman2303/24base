@@ -66,7 +66,7 @@
     setTimeout(() => el.remove(), 3400);
   }
 
-  const API_KEY_STORAGE = 'memcloud_api_key';
+  const API_KEY_STORAGE = 'base24_api_key';
 
   function getStoredApiKey() {
     try {
@@ -185,7 +185,7 @@
     const el = $('stage-vec-legend');
     if (!el) return;
     const cats = [...new Set((chunks || []).map((c) => c.metadata?.category || 'cloud'))];
-    const pal = window.MEMCLOUD_CAT_COLORS || {};
+    const pal = window.BASE24_CAT_COLORS || {};
     el.innerHTML = cats
       .map((cat) => `<span class="vec-leg-item"><i class="vec-leg-dot" style="background:${pal[cat] || '#475569'}"></i>${esc(cat)}</span>`)
       .join('');
@@ -254,7 +254,7 @@
 
   async function toggleReplicaNode(nodeId, action) {
     try {
-      const res = await api(`/memcloud/cluster/nodes/${nodeId}/${action}`, { method: 'POST' });
+      const res = await api(`/24base/cluster/nodes/${nodeId}/${action}`, { method: 'POST' });
       state.cluster = res.topology;
       state.engine3d?.updateCluster(res.topology);
       renderCluster(res.topology);
@@ -287,7 +287,7 @@
     try {
       if (!prefersReduced()) await sleep(780);
       state.engine3d?.setCrashPhase('verify');
-      const res = await api('/memcloud/restart', { method: 'POST', body: JSON.stringify({}) });
+      const res = await api('/24base/restart', { method: 'POST', body: JSON.stringify({}) });
       renderRestartProof(res);
       if (!prefersReduced()) await sleep(880);
       state.engine3d?.setCrashPhase('restore', res);
@@ -320,11 +320,11 @@
     if (!libs.length) return toast('Load demo dataset first', 'err');
     const lib = libs[0];
     try {
-      const emb = await api('/memcloud/embed-local', {
+      const emb = await api('/24base/embed-local', {
         method: 'POST',
         body: JSON.stringify({ text: 'cloud dataset shard read burst', dim: lib.embedding_dim || 32 }),
       });
-      const res = await api('/memcloud/cluster/burst', {
+      const res = await api('/24base/cluster/burst', {
         method: 'POST',
         body: JSON.stringify({ library_id: lib.id, vector: emb.embedding, k: 5, requests_count: 20, routing: 'round_robin' }),
       });
@@ -408,9 +408,9 @@
 
   function init3DEngine() {
     const canvas = $('canvas-3d');
-    if (!canvas || !window.MemCloud3D) return;
+    if (!canvas || !window.Base243D) return;
     const tip = $('stage-tooltip');
-    state.engine3d = new window.MemCloud3D(canvas, {
+    state.engine3d = new window.Base243D(canvas, {
       onHover: (hit, mx, my) => {
         if (!tip) return;
         if (!hit || mx < 0) {
@@ -452,7 +452,7 @@
     if (state.lastBenchmark || state.benchAutoRunning) return;
     state.benchAutoRunning = true;
     try {
-      const res = await api('/memcloud/benchmarks/run', {
+      const res = await api('/24base/benchmarks/run', {
         method: 'POST',
         body: JSON.stringify({ num_vectors: 500, dim: 32, num_queries: 40, k: 10 }),
       });
@@ -469,7 +469,7 @@
 
   async function refreshOverview(forceVectors = false) {
     try {
-      const data = await api('/memcloud/overview');
+      const data = await api('/24base/overview');
       state.overview = data;
       state.memory = { ...data.memory, query_cache: data.query_cache };
       state.cluster = data.cluster;
@@ -491,7 +491,7 @@
 
   async function refreshMemory() {
     try {
-      const data = await api('/memcloud/memory');
+      const data = await api('/24base/memory');
       state.memory = data;
       renderMemory(data);
     } catch (err) {
@@ -501,7 +501,7 @@
 
   async function refreshVersions() {
     try {
-      const data = await api('/memcloud/versions');
+      const data = await api('/24base/versions');
       state.versions = data;
       renderVersions(data);
     } catch (err) {
@@ -511,7 +511,7 @@
 
   async function refreshCluster() {
     try {
-      const data = await api('/memcloud/cluster');
+      const data = await api('/24base/cluster');
       state.cluster = data;
       state.engine3d?.updateCluster(data);
       renderCluster(data);
@@ -645,7 +645,7 @@
     $('versions-table-wrap').querySelectorAll('[data-verify]').forEach((b) => {
       b.addEventListener('click', async () => {
         try {
-          const res = await api(`/memcloud/versions/${b.dataset.verify}/verify`);
+          const res = await api(`/24base/versions/${b.dataset.verify}/verify`);
           toast(res.valid ? `v${res.version} checksum verified (${res.actual_checksum.slice(0, 10)})` : `v${res.version} CHECKSUM MISMATCH`, res.valid ? 'ok' : 'err');
         } catch (err) { toast(err.message, 'err'); }
       });
@@ -653,7 +653,7 @@
     $('versions-table-wrap').querySelectorAll('[data-reload]').forEach((b) => {
       b.addEventListener('click', async () => {
         try {
-          const res = await api(`/memcloud/versions/${b.dataset.reload}/reload`, { method: 'POST' });
+          const res = await api(`/24base/versions/${b.dataset.reload}/reload`, { method: 'POST' });
           toast(`Reloaded v${res.version} atomically in ${res.reload_time_ms} ms`, 'ok');
           await refreshOverview(true);
           await refreshVersions();
@@ -780,7 +780,7 @@
       const mapX = (v) => padL + ((Math.log10(Math.max(v, 0.5)) - minX) / Math.max(maxX - minX, 0.1)) * plotW;
       const mapY = (v) => padT + ((Math.log10(Math.max(v, 1)) - minY) / Math.max(maxY - minY, 0.1)) * plotH;
       const colorFor = (kind) => kind === 'disk-sqlite' ? '#6B7178' : barTone(kind) === 'fast' ? '#1D6A54' : '#224B8F';
-      const shortName = (n) => n.replace('MemCloud ', '').replace(' Disk Baseline', '');
+      const shortName = (n) => n.replace('24base ', '').replace(' Disk Baseline', '');
       const labelRules = {
         'disk-sqlite': { dx: 0, dy: -13, anchor: 'middle' },
         linear: { dx: -10, dy: -9, anchor: 'end' },
@@ -937,7 +937,7 @@
     btn.disabled = true;
     btn.textContent = 'Loading…';
     try {
-      const res = await api('/memcloud/demo/seed', { method: 'POST', body: JSON.stringify({ num_vectors: 240, dim: 32 }) });
+      const res = await api('/24base/demo/seed', { method: 'POST', body: JSON.stringify({ num_vectors: 240, dim: 32 }) });
       toast(res.seeded ? 'Demo dataset loaded, indexed & replicated!' : res.message, 'ok');
       await refreshOverview(true);
       await refreshVersions();
@@ -953,7 +953,7 @@
     const btn = $('btn-run-restart-here');
     if (btn) btn.disabled = true;
     try {
-      const res = await api('/memcloud/restart', { method: 'POST', body: JSON.stringify({}) });
+      const res = await api('/24base/restart', { method: 'POST', body: JSON.stringify({}) });
       renderRestartProof(res);
       switchView('versions');
       toast(`Recovered v${res.recovered_version} in ${res.recovery_time_ms} ms`, 'ok');
@@ -977,7 +977,7 @@
       const dim = lib?.embedding_dim || 32;
       let vector = state.lastVector;
       if (!vector || vector.length !== dim) {
-        const emb = await api('/memcloud/embed-local', { method: 'POST', body: JSON.stringify({ text: $('q-text').value.trim() || 'cloud dataset', dim }) });
+        const emb = await api('/24base/embed-local', { method: 'POST', body: JSON.stringify({ text: $('q-text').value.trim() || 'cloud dataset', dim }) });
         vector = emb.embedding;
       }
       const filters = {};
@@ -1057,7 +1057,7 @@
       const btn = $('btn-stage-action');
       btn.disabled = true; btn.textContent = 'Running…';
       try {
-        const res = await api('/memcloud/benchmarks/run', { method: 'POST', body: JSON.stringify({ num_vectors: 500, dim: 32, num_queries: 40, k: 10 }) });
+        const res = await api('/24base/benchmarks/run', { method: 'POST', body: JSON.stringify({ num_vectors: 500, dim: 32, num_queries: 40, k: 10 }) });
         state.lastBenchmark = res;
         state.engine3d?.updateBenchmark(res);
         updateStageTelemetry(res);
@@ -1076,10 +1076,10 @@
       try {
         for (const n of state.cluster?.nodes || []) {
           if (n.role !== 'primary' && n.status === 'down') {
-            await api(`/memcloud/cluster/nodes/${n.node_id}/restart`, { method: 'POST' });
+            await api(`/24base/cluster/nodes/${n.node_id}/restart`, { method: 'POST' });
           }
         }
-        const res = await api('/memcloud/cluster/sync', { method: 'POST' });
+        const res = await api('/24base/cluster/sync', { method: 'POST' });
         state.cluster = res.topology;
         state.engine3d?.updateCluster(res.topology);
         renderCluster(res.topology);
@@ -1117,13 +1117,13 @@
 
   $('btn-apply-mem')?.addEventListener('click', async () => {
     try {
-      const res = await api('/memcloud/memory/policy', { method: 'POST', body: JSON.stringify({ limit_bytes: Math.max(16, Number($('mem-limit-kb').value) || 65536) * 1024, policy: $('mem-policy-select').value }) });
+      const res = await api('/24base/memory/policy', { method: 'POST', body: JSON.stringify({ limit_bytes: Math.max(16, Number($('mem-limit-kb').value) || 65536) * 1024, policy: $('mem-policy-select').value }) });
       renderMemory(res); toast(`Updated policy: ${res.policy}, limit ${fmtBytes(res.bytes_limit)}`, 'ok'); refreshOverview(false);
     } catch (err) { toast(err.message, 'err'); }
   });
   $('btn-manual-evict')?.addEventListener('click', async () => {
     try {
-      const res = await api('/memcloud/memory/evict', { method: 'POST' });
+      const res = await api('/24base/memory/evict', { method: 'POST' });
       const freed = (res.evicted || []).reduce((s, e) => s + e.bytes_freed, 0);
       renderMemory({ ...res.stats, query_cache: res.query_cache });
       toast(freed > 0 ? `Evicted ${res.evicted.length} cache entries (${fmtBytes(freed)})` : 'No cold cache entries to evict', 'ok');
@@ -1132,7 +1132,7 @@
   });
   $('btn-spill-cold')?.addEventListener('click', async () => {
     try {
-      const res = await api('/memcloud/memory/spill', { method: 'POST', body: JSON.stringify({ max_chunks: 100 }) });
+      const res = await api('/24base/memory/spill', { method: 'POST', body: JSON.stringify({ max_chunks: 100 }) });
       renderMemory({ ...res.stats, query_cache: res.query_cache });
       toast(res.spilled_count > 0 ? `Spilled ${res.spilled_count} cold vectors (${fmtBytes(res.bytes_freed)} freed)` : 'No hot vectors to spill', 'ok');
       refreshOverview(false);
@@ -1140,7 +1140,7 @@
   });
   $('btn-probe-live')?.addEventListener('click', async () => {
     try {
-      const res = await api('/memcloud/cluster/live-probe');
+      const res = await api('/24base/cluster/live-probe');
       const wrap = $('live-probe-wrap');
       wrap.classList.remove('hidden');
       wrap.innerHTML = !res.configured
@@ -1160,7 +1160,7 @@
     ['sqlite', 'simd', 'int8', 'cache'].forEach((k) => { $(`race-bar-${k}`).style.width = '0%'; $(`race-ms-${k}`).textContent = '0.00 ms'; });
     ['simd', 'int8', 'cache'].forEach((k) => { const p = $(`race-spd-${k}`); if (p) { p.classList.add('hidden'); p.textContent = ''; } });
 
-    const es = new EventSource(`/memcloud/race/stream?num_vectors=${$('race-vectors').value}&dim=32&num_queries=${$('race-queries').value}&k=10`);
+    const es = new EventSource(`/24base/race/stream?num_vectors=${$('race-vectors').value}&dim=32&num_queries=${$('race-queries').value}&k=10`);
     activeRaceES = es; let raceDone = false;
     es.addEventListener('start', (e) => {
       const d = JSON.parse(e.data);
@@ -1205,7 +1205,7 @@
   $('memsql-form')?.addEventListener('submit', async (e) => {
     e.preventDefault(); const out = $('memsql-output');
     try {
-      const res = await api('/memcloud/sql', { method: 'POST', body: JSON.stringify({ query: $('memsql-input').value }) });
+      const res = await api('/24base/sql', { method: 'POST', body: JSON.stringify({ query: $('memsql-input').value }) });
       const p = res.plan || {};
       $('memsql-plan-line').textContent = `${p.operation || res.mode} · ${p.execution_time_ms ?? 0} ms · postings=${p.posting_lists_touched ?? 0} · v${p.data_version ?? 0}`;
       out.innerHTML = res.rows.length
@@ -1219,7 +1219,7 @@
     const v = state.versions?.current_version || state.overview?.current_version;
     if (!v) return toast('Commit a version first', 'err');
     try {
-      const res = await api(`/memcloud/versions/${v}/tamper-demo`, { method: 'POST' });
+      const res = await api(`/24base/versions/${v}/tamper-demo`, { method: 'POST' });
       const wrap = $('tamper-result-wrap'); wrap.classList.remove('hidden');
       wrap.innerHTML = `<div class="proof-box fail"><div class="proof-row"><strong>Tamper Caught (HTTP ${res.http_status_on_reload})</strong><span>Original v${res.version} intact</span></div><div class="proof-row"><span>Expected SHA-256</span><span class="mono">${esc(res.expected_sha256.slice(0, 24))}…</span></div><div class="proof-row"><span>Actual SHA-256</span><span class="mono">${esc(res.actual_sha256.slice(0, 24))}…</span></div></div>`;
       toast(`Bitflip caught on v${res.version} copy (HTTP 409)`, 'ok');
@@ -1227,7 +1227,7 @@
   });
   $('btn-run-diff')?.addEventListener('click', async () => {
     try {
-      const d = await api(`/memcloud/versions/diff?from_v=${Number($('diff-from').value) || 1}&to_v=${Number($('diff-to').value) || 2}`);
+      const d = await api(`/24base/versions/diff?from_v=${Number($('diff-from').value) || 1}&to_v=${Number($('diff-to').value) || 2}`);
       $('diff-output').className = '';
       $('diff-output').innerHTML = `<div class="kv-grid"><div class="kv-item"><span class="stat-label">Chunks + / - / ~</span><span class="kv-val">+${d.chunks.added_count} / -${d.chunks.removed_count} / ~${d.chunks.modified_count}</span></div><div class="kv-item"><span class="stat-label">Documents + / - / ~</span><span class="kv-val">+${d.documents.added_count} / -${d.documents.removed_count} / ~${d.documents.modified_count}</span></div><div class="kv-item"><span class="stat-label">Libraries + / - / ~</span><span class="kv-val">+${d.libraries.added_count} / -${d.libraries.removed_count} / ~${d.libraries.modified_count}</span></div></div>`;
     } catch (err) { $('diff-output').className = ''; $('diff-output').innerHTML = `<div class="proof-box fail">${esc(err.message)}</div>`; }
@@ -1235,24 +1235,24 @@
   $('version-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
-      const v = await api('/memcloud/versions', { method: 'POST', body: JSON.stringify({ label: $('ver-label').value.trim() || undefined }) });
+      const v = await api('/24base/versions', { method: 'POST', body: JSON.stringify({ label: $('ver-label').value.trim() || undefined }) });
       $('ver-label').value = ''; toast(`Committed immutable v${v.version}`, 'ok'); await refreshOverview(false); await refreshVersions();
     } catch (err) { toast(err.message, 'err'); }
   });
   $('btn-apply-repl')?.addEventListener('click', async () => {
-    try { const res = await api('/memcloud/cluster/config', { method: 'POST', body: JSON.stringify({ mode: $('cl-mode').value }) }); renderCluster(res); state.engine3d?.updateCluster(res); toast(`Mode set to ${res.replication_mode}`, 'ok'); }
+    try { const res = await api('/24base/cluster/config', { method: 'POST', body: JSON.stringify({ mode: $('cl-mode').value }) }); renderCluster(res); state.engine3d?.updateCluster(res); toast(`Mode set to ${res.replication_mode}`, 'ok'); }
     catch (err) { toast(err.message, 'err'); }
   });
   $('btn-sync-cluster')?.addEventListener('click', async () => {
-    try { const res = await api('/memcloud/cluster/sync', { method: 'POST' }); renderCluster(res.topology); state.engine3d?.updateCluster(res.topology); toast(`Synced ${res.synced.length} replica(s)`, 'ok'); }
+    try { const res = await api('/24base/cluster/sync', { method: 'POST' }); renderCluster(res.topology); state.engine3d?.updateCluster(res.topology); toast(`Synced ${res.synced.length} replica(s)`, 'ok'); }
     catch (err) { toast(err.message, 'err'); }
   });
   $('btn-burst-reads')?.addEventListener('click', async () => {
     const libs = state.overview?.libraries || []; if (!libs.length) return toast('Load demo dataset first', 'err');
     const lib = libs[0];
     try {
-      const emb = await api('/memcloud/embed-local', { method: 'POST', body: JSON.stringify({ text: 'cloud dataset shard read burst', dim: lib.embedding_dim || 32 }) });
-      const res = await api('/memcloud/cluster/burst', { method: 'POST', body: JSON.stringify({ library_id: lib.id, vector: emb.embedding, k: 5, requests_count: 20, routing: 'round_robin' }) });
+      const emb = await api('/24base/embed-local', { method: 'POST', body: JSON.stringify({ text: 'cloud dataset shard read burst', dim: lib.embedding_dim || 32 }) });
+      const res = await api('/24base/cluster/burst', { method: 'POST', body: JSON.stringify({ library_id: lib.id, vector: emb.embedding, k: 5, requests_count: 20, routing: 'round_robin' }) });
       renderCluster(res.topology); state.engine3d?.updateCluster(res.topology);
       const wrap = $('burst-result-wrap'); wrap.classList.remove('hidden');
       wrap.innerHTML = `<strong>20-read burst complete</strong> · Avg <strong class="tabular">${res.avg_latency_ms} ms</strong> ${Object.entries(res.distribution).map(([nid, cnt]) => `<span class="pill pill-accent mono">${esc(nid)}: ${cnt}</span>`).join(' ')}`;
@@ -1313,7 +1313,7 @@
         library_id: libId || null,
         apply_to_library: Boolean($('at-apply')?.checked && libId),
       };
-      const res = await api('/memcloud/autotune', { method: 'POST', body: JSON.stringify(payload) });
+      const res = await api('/24base/autotune', { method: 'POST', body: JSON.stringify(payload) });
       renderAutoTune(res);
       toast(res.qualified && res.selected ? `Auto-Tuner selected ${res.selected.engine}` : 'Auto-Tuner found no qualifying index', res.qualified ? 'ok' : 'info');
       if (res.applied_to_library) await refreshOverview(false);
@@ -1348,7 +1348,7 @@
   $('bench-form')?.addEventListener('submit', async (e) => {
     e.preventDefault(); const btn = $('btn-run-bench'); btn.disabled = true; btn.textContent = 'Running…';
     try {
-      const res = await api('/memcloud/benchmarks/run', { method: 'POST', body: JSON.stringify({ num_vectors: Number($('b-vectors').value), dim: Number($('b-dim').value), num_queries: Number($('b-queries').value), k: Number($('b-k').value) || 10 }) });
+      const res = await api('/24base/benchmarks/run', { method: 'POST', body: JSON.stringify({ num_vectors: Number($('b-vectors').value), dim: Number($('b-dim').value), num_queries: Number($('b-queries').value), k: Number($('b-k').value) || 10 }) });
       state.lastBenchmark = res; renderBenchmark(res); state.engine3d?.updateBenchmark(res); updateStageTelemetry(res);
       toast(`Benchmark complete: SIMD ${res.highlights.simd_speedup_x}× faster`, 'ok');
     } catch (err) { toast(err.message, 'err'); }

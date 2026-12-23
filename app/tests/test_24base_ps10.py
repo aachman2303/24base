@@ -1,4 +1,4 @@
-"""Comprehensive tests for MemCloud (PS-10) and all audited bug fixes."""
+"""Comprehensive tests for 24base (PS-10) and all audited bug fixes."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def test_single_get_document_and_chunk_and_clear_metadata():
         f"/libraries/{lib_id}/chunks",
         json={
             "document_id": doc_id,
-            "text": "hello memcloud",
+            "text": "hello 24base",
             "embedding": [1.0, 0.0, 0.0],
             "metadata": {"lang": "en"},
         },
@@ -235,7 +235,7 @@ def test_memory_policy_rejection_and_eviction():
 
         # Policy 'none' with tight limit rejects new writes with 507
         r = client.post(
-            "/memcloud/memory/policy",
+            "/24base/memory/policy",
             json={"limit_bytes": 1024, "policy": "none"},
         )
         assert r.status_code == 200
@@ -251,10 +251,10 @@ def test_memory_policy_rejection_and_eviction():
 
         # Switch to LRU and manually evict cold index without losing data
         client.post(
-            "/memcloud/memory/policy",
+            "/24base/memory/policy",
             json={"limit_bytes": 64 * 1024 * 1024, "policy": "lru"},
         )
-        ev = client.post("/memcloud/memory/evict")
+        ev = client.post("/24base/memory/evict")
         assert ev.status_code == 200
         assert ev.json()["stats"]["evictions_total"] >= 1
 
@@ -284,18 +284,18 @@ def test_version_commit_tamper_detection_and_restart_consistency():
         json={"algorithm": "linear", "metric": "cosine"},
     )
 
-    v1 = client.post("/memcloud/versions", json={"label": "v1-stable"})
+    v1 = client.post("/24base/versions", json={"label": "v1-stable"})
     assert v1.status_code == 201
     ver_num = v1.json()["version"]
 
     # Verify checksum
-    ver_check = client.get(f"/memcloud/versions/{ver_num}/verify")
+    ver_check = client.get(f"/24base/versions/{ver_num}/verify")
     assert ver_check.status_code == 200
     assert ver_check.json()["valid"] is True
 
     # Simulate crash + recovery and prove identical top-k results
     restart = client.post(
-        "/memcloud/restart",
+        "/24base/restart",
         json={"probe_library_id": lib_id, "probe_k": 2},
     )
     assert restart.status_code == 200
@@ -320,8 +320,8 @@ def test_version_commit_tamper_detection_and_restart_consistency():
         corrupted = json.loads(original)
         corrupted["chunks"][0]["text"] = "TAMPERED"
         ver_path.write_text(json.dumps(corrupted), encoding="utf-8")
-        assert client.get(f"/memcloud/versions/{ver_num}/verify").json()["valid"] is False
-        assert client.post(f"/memcloud/versions/{ver_num}/reload").status_code == 409
+        assert client.get(f"/24base/versions/{ver_num}/verify").json()["valid"] is False
+        assert client.post(f"/24base/versions/{ver_num}/reload").status_code == 409
     finally:
         ver_path.write_text(original, encoding="utf-8")
 
@@ -336,15 +336,15 @@ def test_cluster_replicas_failover_and_burst():
         f"/libraries/{lib_id}/index",
         json={"algorithm": "linear", "metric": "cosine"},
     )
-    client.post("/memcloud/versions", json={"label": "cluster-sync"})
+    client.post("/24base/versions", json={"label": "cluster-sync"})
 
     # Stop replica-1 and send a burst — remaining replicas serve traffic
-    st = client.post("/memcloud/cluster/nodes/replica-1/stop")
+    st = client.post("/24base/cluster/nodes/replica-1/stop")
     assert st.status_code == 200
     assert st.json()["node"]["status"] == "down"
 
     burst = client.post(
-        "/memcloud/cluster/burst",
+        "/24base/cluster/burst",
         json={
             "library_id": lib_id,
             "vector": [0.5, 0.5, 0.0],
@@ -359,7 +359,7 @@ def test_cluster_replicas_failover_and_burst():
     assert sum(dist.values()) == 12
 
     # Restart replica-1 and verify catch-up
-    rs = client.post("/memcloud/cluster/nodes/replica-1/restart")
+    rs = client.post("/24base/cluster/nodes/replica-1/restart")
     assert rs.status_code == 200
     assert rs.json()["node"]["status"] == "healthy"
     assert rs.json()["node"]["lag_versions"] == 0
@@ -367,22 +367,22 @@ def test_cluster_replicas_failover_and_burst():
 
 def test_benchmark_vs_sqlite_and_web_console():
     b = client.post(
-        "/memcloud/benchmarks/run",
+        "/24base/benchmarks/run",
         json={"num_vectors": 120, "dim": 16, "num_queries": 15, "k": 5},
     )
     assert b.status_code == 200
     data = b.json()
     engines = {r["engine"] for r in data["results"]}
     assert "SQLite Disk Baseline" in engines
-    assert "MemCloud Python-Linear" in engines
-    assert "MemCloud Float32 SIMD" in engines
-    assert "MemCloud KD-Tree" in engines
-    assert "MemCloud LSH" in engines
-    assert "MemCloud Query Cache" in engines
+    assert "24base Python-Linear" in engines
+    assert "24base Float32 SIMD" in engines
+    assert "24base KD-Tree" in engines
+    assert "24base LSH" in engines
+    assert "24base Query Cache" in engines
     assert data["highlights"]["linear_speedup_x"] > 0
 
     # Web console & static assets
     assert client.get("/").status_code == 200
-    assert "MemCloud" in client.get("/").text
+    assert "24base" in client.get("/").text
     assert client.get("/static/styles.css").status_code == 200
     assert client.get("/static/app.js").status_code == 200

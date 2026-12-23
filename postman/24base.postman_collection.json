@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "a7c8d9e0-1b2c-4d3e-8f4a-5b6c7d8e9f01",
-    "name": "MemCloud Vector & Data Engine (PS-10)",
-    "description": "Complete Postman v2.1 collection for MemCloud covering Health, Libraries/Documents/Chunks CRUD & Search, HNSW/SIMD/INT8/Binary/LSH/KD-Tree Indexing, Admin Snapshots, Cohere Embeddings, Auto-Tuner, Benchmarks, MemSQL, Memory Tiering, Versioning, and Cluster operations.",
+    "name": "24base Vector & Data Engine (PS-10)",
+    "description": "Complete Postman v2.1 collection for 24base covering Health, Libraries/Documents/Chunks CRUD & Search, HNSW/SIMD/INT8/Binary/LSH/KD-Tree Indexing, Admin Snapshots, Cohere Embeddings, Auto-Tuner, Benchmarks, MemSQL, Memory Tiering, Versioning, and Cluster operations.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -47,7 +47,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"text\": \"MemCloud in-memory vector search with HNSW and INT8 quantization\"\n}"
+              "raw": "{\n  \"text\": \"24base in-memory vector search with HNSW and INT8 quantization\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/embeddings",
@@ -66,9 +66,9 @@
               "raw": "{\n  \"text\": \"cloud dataset shard in us-east hot tier\",\n  \"dim\": 32\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/embed-local",
+              "raw": "{{baseUrl}}/24base/embed-local",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "embed-local"]
+              "path": ["24base", "embed-local"]
             }
           }
         }
@@ -161,7 +161,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Architecture Notes\",\n  \"description\": \"MemCloud design doc\",\n  \"metadata\": { \"category\": \"cloud\" }\n}"
+              "raw": "{\n  \"title\": \"Architecture Notes\",\n  \"description\": \"24base design doc\",\n  \"metadata\": { \"category\": \"cloud\" }\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/libraries/{{libraryId}}/documents",
@@ -433,7 +433,7 @@
       ]
     },
     {
-      "name": "MemCloud Engine, Auto-Tuner & Benchmarks",
+      "name": "24base Engine, Auto-Tuner & Benchmarks",
       "item": [
         {
           "name": "Engine Overview",
@@ -441,9 +441,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/overview",
+              "raw": "{{baseUrl}}/24base/overview",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "overview"]
+              "path": ["24base", "overview"]
             }
           }
         },
@@ -460,9 +460,9 @@
               "raw": "{\n  \"num_vectors\": 240,\n  \"dim\": 32\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/demo/seed",
+              "raw": "{{baseUrl}}/24base/demo/seed",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "demo", "seed"]
+              "path": ["24base", "demo", "seed"]
             }
           }
         },
@@ -479,9 +479,9 @@
               "raw": "{\n  \"memory_limit_kb\": 512.0,\n  \"min_recall_pct\": 95.0,\n  \"metric\": \"cosine\",\n  \"num_vectors\": 500,\n  \"dim\": 32,\n  \"num_queries\": 30,\n  \"k\": 10,\n  \"seed\": 42,\n  \"library_id\": null,\n  \"apply_to_library\": false\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/autotune",
+              "raw": "{{baseUrl}}/24base/autotune",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "autotune"]
+              "path": ["24base", "autotune"]
             }
           }
         },
@@ -495,9 +495,9 @@
               "raw": "{\n  \"num_vectors\": 500,\n  \"dim\": 32,\n  \"num_queries\": 40,\n  \"k\": 10,\n  \"seed\": 42\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/benchmarks/run",
+              "raw": "{{baseUrl}}/24base/benchmarks/run",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "benchmarks", "run"]
+              "path": ["24base", "benchmarks", "run"]
             }
           }
         },
@@ -507,9 +507,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/benchmarks/latest",
+              "raw": "{{baseUrl}}/24base/benchmarks/latest",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "benchmarks", "latest"]
+              "path": ["24base", "benchmarks", "latest"]
             }
           }
         },
@@ -523,9 +523,9 @@
               "raw": "{\n  \"query\": \"SELECT text, category, region, tier, score FROM simd-float32-catalog SIMILAR TO 'cloud dataset shard' WHERE region LIKE 'us-%' AND tier = 'hot' LIMIT 5\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/sql",
+              "raw": "{{baseUrl}}/24base/sql",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "sql"]
+              "path": ["24base", "sql"]
             }
           }
         },
@@ -535,9 +535,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/race/stream?num_vectors=600&dim=32&num_queries=35&k=10",
+              "raw": "{{baseUrl}}/24base/race/stream?num_vectors=600&dim=32&num_queries=35&k=10",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "race", "stream"],
+              "path": ["24base", "race", "stream"],
               "query": [
                 { "key": "num_vectors", "value": "600" },
                 { "key": "dim", "value": "32" },
@@ -558,9 +558,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/memory",
+              "raw": "{{baseUrl}}/24base/memory",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "memory"]
+              "path": ["24base", "memory"]
             }
           }
         },
@@ -577,9 +577,9 @@
               "raw": "{\n  \"limit_bytes\": 67108864,\n  \"policy\": \"lru\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/memory/policy",
+              "raw": "{{baseUrl}}/24base/memory/policy",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "memory", "policy"]
+              "path": ["24base", "memory", "policy"]
             }
           }
         },
@@ -589,9 +589,9 @@
             "method": "POST",
             "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/memory/evict",
+              "raw": "{{baseUrl}}/24base/memory/evict",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "memory", "evict"]
+              "path": ["24base", "memory", "evict"]
             }
           }
         },
@@ -608,9 +608,9 @@
               "raw": "{\n  \"max_chunks\": 50\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/memory/spill",
+              "raw": "{{baseUrl}}/24base/memory/spill",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "memory", "spill"]
+              "path": ["24base", "memory", "spill"]
             }
           }
         },
@@ -620,9 +620,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/versions",
+              "raw": "{{baseUrl}}/24base/versions",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "versions"]
+              "path": ["24base", "versions"]
             }
           }
         },
@@ -639,9 +639,9 @@
               "raw": "{\n  \"label\": \"checkpoint\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/versions",
+              "raw": "{{baseUrl}}/24base/versions",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "versions"]
+              "path": ["24base", "versions"]
             }
           }
         },
@@ -651,9 +651,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/versions/diff?from_v=1&to_v=2",
+              "raw": "{{baseUrl}}/24base/versions/diff?from_v=1&to_v=2",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "versions", "diff"],
+              "path": ["24base", "versions", "diff"],
               "query": [
                 { "key": "from_v", "value": "1" },
                 { "key": "to_v", "value": "2" }
@@ -667,9 +667,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/versions/1/verify",
+              "raw": "{{baseUrl}}/24base/versions/1/verify",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "versions", "1", "verify"]
+              "path": ["24base", "versions", "1", "verify"]
             }
           }
         },
@@ -679,9 +679,9 @@
             "method": "POST",
             "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/versions/1/tamper-demo",
+              "raw": "{{baseUrl}}/24base/versions/1/tamper-demo",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "versions", "1", "tamper-demo"]
+              "path": ["24base", "versions", "1", "tamper-demo"]
             }
           }
         },
@@ -691,9 +691,9 @@
             "method": "POST",
             "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/versions/1/reload",
+              "raw": "{{baseUrl}}/24base/versions/1/reload",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "versions", "1", "reload"]
+              "path": ["24base", "versions", "1", "reload"]
             }
           }
         },
@@ -710,9 +710,9 @@
               "raw": "{}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/restart",
+              "raw": "{{baseUrl}}/24base/restart",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "restart"]
+              "path": ["24base", "restart"]
             }
           }
         },
@@ -722,9 +722,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/node-info",
+              "raw": "{{baseUrl}}/24base/node-info",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "node-info"]
+              "path": ["24base", "node-info"]
             }
           }
         },
@@ -734,9 +734,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/cluster",
+              "raw": "{{baseUrl}}/24base/cluster",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "cluster"]
+              "path": ["24base", "cluster"]
             }
           }
         },
@@ -746,9 +746,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/cluster/live-probe",
+              "raw": "{{baseUrl}}/24base/cluster/live-probe",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "cluster", "live-probe"]
+              "path": ["24base", "cluster", "live-probe"]
             }
           }
         },
@@ -765,9 +765,9 @@
               "raw": "{\n  \"mode\": \"sync\",\n  \"lag_ms\": 0\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/cluster/config",
+              "raw": "{{baseUrl}}/24base/cluster/config",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "cluster", "config"]
+              "path": ["24base", "cluster", "config"]
             }
           }
         },
@@ -777,9 +777,9 @@
             "method": "POST",
             "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/cluster/sync",
+              "raw": "{{baseUrl}}/24base/cluster/sync",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "cluster", "sync"]
+              "path": ["24base", "cluster", "sync"]
             }
           }
         },
@@ -789,9 +789,9 @@
             "method": "POST",
             "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
             "url": {
-              "raw": "{{baseUrl}}/memcloud/cluster/nodes/replica-1/stop",
+              "raw": "{{baseUrl}}/24base/cluster/nodes/replica-1/stop",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "cluster", "nodes", "replica-1", "stop"]
+              "path": ["24base", "cluster", "nodes", "replica-1", "stop"]
             }
           }
         },
@@ -808,9 +808,9 @@
               "raw": "{\n  \"library_id\": \"{{libraryId}}\",\n  \"vector\": [0.9, 0.1, 0.0, 0.0],\n  \"k\": 5,\n  \"requests_count\": 20,\n  \"routing\": \"round_robin\",\n  \"use_cache\": false\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/memcloud/cluster/burst",
+              "raw": "{{baseUrl}}/24base/cluster/burst",
               "host": ["{{baseUrl}}"],
-              "path": ["memcloud", "cluster", "burst"]
+              "path": ["24base", "cluster", "burst"]
             }
           }
         }

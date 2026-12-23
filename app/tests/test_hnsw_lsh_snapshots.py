@@ -187,14 +187,14 @@ def test_lsh_10k_128d_and_benchmark_service() -> None:
     assert len(report["results"]) == 9
 
     by_engine = {row["engine"]: row for row in report["results"]}
-    assert "MemCloud HNSW" in by_engine
-    assert "MemCloud LSH" in by_engine
+    assert "24base HNSW" in by_engine
+    assert "24base LSH" in by_engine
 
-    hnsw_row = by_engine["MemCloud HNSW"]
+    hnsw_row = by_engine["24base HNSW"]
     assert hnsw_row["kind"] == "hnsw"
     assert hnsw_row["recall_at_k_pct"] >= 90.0
 
-    lsh_row = by_engine["MemCloud LSH"]
+    lsh_row = by_engine["24base LSH"]
     assert lsh_row["latency_p50_ms"] < 50.0
     assert lsh_row["recall_at_k_pct"] > 0.0
 

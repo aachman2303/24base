@@ -1,4 +1,4 @@
-"""API-key authentication dependency for MemCloud."""
+"""API-key authentication dependency for 24base."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from app.core.config import settings
 
 def _get_expected_api_key() -> Optional[str]:
     """Resolve the active API key dynamically so env overrides take effect immediately."""
-    if "MEMCLOUD_API_KEY" in os.environ:
-        raw = os.environ.get("MEMCLOUD_API_KEY")
+    if "BASE24_API_KEY" in os.environ:
+        raw = os.environ.get("BASE24_API_KEY")
     else:
         raw = settings.api_key
     if raw is None:
@@ -27,7 +27,7 @@ def require_api_key(
     x_api_key: Optional[str] = Header(default=None, alias="X-API-Key"),
     authorization: Optional[str] = Header(default=None, alias="Authorization"),
 ) -> None:
-    """Enforce API-key auth when MEMCLOUD_API_KEY is configured and non-empty.
+    """Enforce API-key auth when BASE24_API_KEY is configured and non-empty.
 
     Accepts either ``X-API-Key: <key>`` or ``Authorization: Bearer <key>``.
     When no API key is configured, requests are allowed (local dev/test mode).

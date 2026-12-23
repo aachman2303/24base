@@ -1,4 +1,4 @@
-"""MemCloud PS-10 API router: memory, versioning, restart, cluster, benchmarks, demo seed."""
+"""24base PS-10 API router: memory, versioning, restart, cluster, benchmarks, demo seed."""
 
 from __future__ import annotations
 
@@ -175,8 +175,8 @@ def get_node_info(service: VectorDBService = Depends(get_service)) -> dict[str, 
     )
     return {
         "pid": os.getpid(),
-        "node_id": os.getenv("MEMCLOUD_NODE_ID", "primary"),
-        "role": os.getenv("MEMCLOUD_ROLE", "primary"),
+        "node_id": os.getenv("BASE24_NODE_ID", "primary"),
+        "role": os.getenv("BASE24_ROLE", "primary"),
         "current_version": service.versions.current_version,
         "chunks": total_chunks,
         "simd_backend": "numpy-float32-simd" if HAS_NUMPY else "array-float32-stdlib",
@@ -199,7 +199,7 @@ def probe_external_replicas() -> dict[str, Any]:
         for url in urls:
             t0 = time.perf_counter()
             try:
-                r = client.get(f"{url}/memcloud/node-info")
+                r = client.get(f"{url}/24base/node-info")
                 rtt = round((time.perf_counter() - t0) * 1000.0, 2)
                 if r.status_code == 200:
                     results.append({"url": url, "reachable": True, "rtt_ms": rtt, **r.json()})
@@ -499,7 +499,7 @@ def stream_live_race(
         ids, vectors, metadatas, texts, queries = generate_synthetic_dataset(
             num_vectors=num_vectors, dim=dim, num_queries=num_queries, seed=77
         )
-        # Build all MemCloud engines upfront (and measure)
+        # Build all 24base engines upfront (and measure)
         t0 = time.perf_counter()
         simd = VectorizedFloat32Index(metric="cosine")
         simd.build(vectors, ids)
@@ -514,7 +514,7 @@ def stream_live_race(
             i: simd.query(q, k) for i, q in enumerate(queries)
         }
 
-        with tempfile.TemporaryDirectory(prefix="memcloud_race_") as tmpdir:
+        with tempfile.TemporaryDirectory(prefix="24base_race_") as tmpdir:
             db_path = Path(tmpdir) / "race.sqlite3"
             conn = sqlite3.connect(str(db_path))
             conn.execute(
@@ -557,19 +557,19 @@ def stream_live_race(
                 dt_sql = (time.perf_counter() - ts) * 1000.0
                 totals["sqlite"] += dt_sql
 
-                # 2. MemCloud Float32 SIMD
+                # 2. 24base Float32 SIMD
                 ts = time.perf_counter()
                 _ = simd.query(q, k)
                 dt_simd = (time.perf_counter() - ts) * 1000.0
                 totals["simd"] += dt_simd
 
-                # 3. MemCloud INT8 SQ8
+                # 3. 24base INT8 SQ8
                 ts = time.perf_counter()
                 _ = int8.query(q, k)
                 dt_int8 = (time.perf_counter() - ts) * 1000.0
                 totals["int8"] += dt_int8
 
-                # 4. MemCloud Query Cache
+                # 4. 24base Query Cache
                 ts = time.perf_counter()
                 _ = cache_map[i - 1]
                 dt_cache = (time.perf_counter() - ts) * 1000.0
@@ -726,7 +726,7 @@ def seed_demo_dataset(
     version_meta = service.versions.commit(label="demo-seed-initial")
     return {
         "seeded": True,
-        "message": "Loaded synthetic MemCloud datasets, built indices, committed version, and synced replicas",
+        "message": "Loaded synthetic 24base datasets, built indices, committed version, and synced replicas",
         "libraries": created_libs,
         "categories": CATEGORIES,
         "regions": REGIONS,

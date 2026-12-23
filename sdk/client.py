@@ -15,7 +15,7 @@ class VectorDBClient:
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
-        raw_key = api_key if api_key is not None else os.getenv("MEMCLOUD_API_KEY")
+        raw_key = api_key if api_key is not None else os.getenv("BASE24_API_KEY")
         self.api_key: Optional[str] = (
             raw_key.strip() if raw_key and raw_key.strip() else None
         )
@@ -267,4 +267,4 @@ class VectorDBClient:
             "library_id": library_id,
             "apply_to_library": apply_to_library,
         }
-        return self._request("POST", "/memcloud/autotune", json=payload)
+        return self._request("POST", "/24base/autotune", json=payload)

@@ -11,7 +11,7 @@ from .constants import DistanceMetric, IndexAlgorithm
 
 @dataclass
 class Settings:
-    """Application configuration settings for MemCloud."""
+    """Application configuration settings for 24base."""
 
     environment: str = field(default_factory=lambda: os.getenv("ENV", "local"))
     data_dir: Path = field(
@@ -39,7 +39,7 @@ class Settings:
         default_factory=lambda: int(os.getenv("LSH_MAX_PROBE_BITS", "8"))
     )
 
-    # MemCloud PS-10: memory management, caching, versioning & replicas
+    # 24base PS-10: memory management, caching, versioning & replicas
     memory_limit_bytes: int = field(
         default_factory=lambda: int(
             os.getenv("MEMORY_LIMIT_BYTES", str(64 * 1024 * 1024))
@@ -66,10 +66,10 @@ class Settings:
 
     # Optional API-key authentication & startup auto-reload
     api_key: Optional[str] = field(
-        default_factory=lambda: os.getenv("MEMCLOUD_API_KEY")
+        default_factory=lambda: os.getenv("BASE24_API_KEY")
     )
     autoload_latest_version: bool = field(
-        default_factory=lambda: os.getenv("MEMCLOUD_AUTOLOAD_VERSION", "true").lower()
+        default_factory=lambda: os.getenv("BASE24_AUTOLOAD_VERSION", "true").lower()
         in ("1", "true", "yes", "on")
     )
 

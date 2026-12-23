@@ -1,4 +1,4 @@
-"""MemCloud Self-Tuning Auto-Tuner Service."""
+"""24base Self-Tuning Auto-Tuner Service."""
 
 from __future__ import annotations
 
@@ -28,13 +28,13 @@ from app.vector_index import (
 )
 
 _CANDIDATE_SPECS: list[tuple[str, str, list[str]]] = [
-    ("linear", "MemCloud Python-Linear", [DistanceMetric.COSINE.value, DistanceMetric.EUCLIDEAN.value]),
-    ("vectorized", "MemCloud Float32 SIMD", [DistanceMetric.COSINE.value, DistanceMetric.EUCLIDEAN.value]),
-    ("quantized_int8", "MemCloud INT8 SQ8", [DistanceMetric.COSINE.value]),
-    ("binary_hamming", "MemCloud 1-Bit Hamming", [DistanceMetric.COSINE.value]),
-    ("lsh", "MemCloud LSH", [DistanceMetric.COSINE.value]),
-    ("kdtree", "MemCloud KD-Tree", [DistanceMetric.EUCLIDEAN.value]),
-    ("hnsw", "MemCloud HNSW", [DistanceMetric.COSINE.value, DistanceMetric.EUCLIDEAN.value]),
+    ("linear", "24base Python-Linear", [DistanceMetric.COSINE.value, DistanceMetric.EUCLIDEAN.value]),
+    ("vectorized", "24base Float32 SIMD", [DistanceMetric.COSINE.value, DistanceMetric.EUCLIDEAN.value]),
+    ("quantized_int8", "24base INT8 SQ8", [DistanceMetric.COSINE.value]),
+    ("binary_hamming", "24base 1-Bit Hamming", [DistanceMetric.COSINE.value]),
+    ("lsh", "24base LSH", [DistanceMetric.COSINE.value]),
+    ("kdtree", "24base KD-Tree", [DistanceMetric.EUCLIDEAN.value]),
+    ("hnsw", "24base HNSW", [DistanceMetric.COSINE.value, DistanceMetric.EUCLIDEAN.value]),
 ]
 
 

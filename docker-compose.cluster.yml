@@ -1,4 +1,4 @@
-# Multi-container cloud-native MemCloud cluster (1 primary + 2 read replicas)
+# Multi-container cloud-native 24base cluster (1 primary + 2 read replicas)
 # Run with: docker compose -f docker-compose.cluster.yml up --build
 
 services:
@@ -11,12 +11,12 @@ services:
     environment:
       - ENV=production
       - DATA_DIR=/data
-      - MEMCLOUD_NODE_ID=primary
-      - MEMCLOUD_ROLE=primary
+      - BASE24_NODE_ID=primary
+      - BASE24_ROLE=primary
       - REPLICA_URLS=http://replica-1:8000,http://replica-2:8000
       - WEB_CONCURRENCY=1
     volumes:
-      - memcloud_versions:/data
+      - base24_versions:/data
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
       interval: 20s
@@ -32,11 +32,11 @@ services:
     environment:
       - ENV=production
       - DATA_DIR=/data
-      - MEMCLOUD_NODE_ID=replica-1
-      - MEMCLOUD_ROLE=replica
+      - BASE24_NODE_ID=replica-1
+      - BASE24_ROLE=replica
       - WEB_CONCURRENCY=1
     volumes:
-      - memcloud_versions:/data
+      - base24_versions:/data
     depends_on:
       - primary
 
@@ -49,13 +49,13 @@ services:
     environment:
       - ENV=production
       - DATA_DIR=/data
-      - MEMCLOUD_NODE_ID=replica-2
-      - MEMCLOUD_ROLE=replica
+      - BASE24_NODE_ID=replica-2
+      - BASE24_ROLE=replica
       - WEB_CONCURRENCY=1
     volumes:
-      - memcloud_versions:/data
+      - base24_versions:/data
     depends_on:
       - primary
 
 volumes:
-  memcloud_versions:
+  base24_versions:

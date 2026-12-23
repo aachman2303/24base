@@ -1,4 +1,4 @@
-"""Tests for Milestone M3: API-key auth, /memcloud/autotune, HNSW API, snapshot timestamps, SDK & Postman parity."""
+"""Tests for Milestone M3: API-key auth, /24base/autotune, HNSW API, snapshot timestamps, SDK & Postman parity."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from sdk.client import VectorDBClient
 
 @pytest.fixture(autouse=True)
 def _fresh_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("MEMCLOUD_API_KEY", raising=False)
+    monkeypatch.delenv("BASE24_API_KEY", raising=False)
     set_repository(InMemoryRepository(spill_dir=tmp_path / "spill"))
     reset_service_cache()
 
@@ -73,7 +73,7 @@ def test_parse_created_at_supports_legacy_and_collision_safe_names(tmp_path: Pat
 
 
 def test_postman_collection_json_validity_and_route_parity() -> None:
-    collection_path = Path(r"D:\vectordb\postman\memcloud.postman_collection.json")
+    collection_path = Path(r"D:\vectordb\postman\24base.postman_collection.json")
     assert collection_path.exists()
     data = json.loads(collection_path.read_text(encoding="utf-8"))
     assert data["info"]["schema"].startswith(
@@ -117,15 +117,15 @@ def test_postman_collection_json_validity_and_route_parity() -> None:
     for method, route_path in sorted(app_routes):
         if (method, route_path) in collected:
             continue
-        # Special case: /memcloud/cluster/nodes/{node_id}/{action} tested with concrete /stop
-        if route_path == "/memcloud/cluster/nodes/{param}/{param}" and any(
-            m == "POST" and p.startswith("/memcloud/cluster/nodes/") for m, p in collected
+        # Special case: /24base/cluster/nodes/{node_id}/{action} tested with concrete /stop
+        if route_path == "/24base/cluster/nodes/{param}/{param}" and any(
+            m == "POST" and p.startswith("/24base/cluster/nodes/") for m, p in collected
         ):
             continue
-        # Special case: /memcloud/versions/{version}/verify & reload & tamper-demo use concrete version 1
-        if "/memcloud/versions/{param}/" in route_path and any(
+        # Special case: /24base/versions/{version}/verify & reload & tamper-demo use concrete version 1
+        if "/24base/versions/{param}/" in route_path and any(
             m == method
-            and p.startswith("/memcloud/versions/1/")
+            and p.startswith("/24base/versions/1/")
             and p.endswith(route_path.split("{param}", 1)[1])
             for m, p in collected
         ):
@@ -159,7 +159,7 @@ def test_sdk_client_attaches_x_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
     client_explicit.list_libraries()
     assert captured[-1]["headers"]["X-API-Key"] == "secret-123"
 
-    monkeypatch.setenv("MEMCLOUD_API_KEY", "env-secret-456")
+    monkeypatch.setenv("BASE24_API_KEY", "env-secret-456")
     client_env = VectorDBClient()
     client_env.autotune(memory_limit_kb=256.0)
     assert captured[-1]["headers"]["X-API-Key"] == "env-secret-456"
@@ -167,12 +167,12 @@ def test_sdk_client_attaches_x_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_api_key_auth_enforcement_and_open_mode(monkeypatch: pytest.MonkeyPatch) -> None:
     with TestClient(app) as client:
-        # 1. Open mode by default when MEMCLOUD_API_KEY is unset
+        # 1. Open mode by default when BASE24_API_KEY is unset
         lib_id, doc_id, chunk_id = _create_sample_library(client)
         assert client.get("/admin/snapshots").status_code == 200
 
         # 2. Enable API-key enforcement dynamically
-        monkeypatch.setenv("MEMCLOUD_API_KEY", "top-secret-key")
+        monkeypatch.setenv("BASE24_API_KEY", "top-secret-key")
         auth_x = {"X-API-Key": "top-secret-key"}
         auth_bearer = {"Authorization": "Bearer top-secret-key"}
         bad_x = {"X-API-Key": "wrong-key"}
@@ -181,10 +181,10 @@ def test_api_key_auth_enforcement_and_open_mode(monkeypatch: pytest.MonkeyPatch)
         assert client.get("/health").status_code == 200
         assert client.get("/libraries/").status_code == 200
         assert client.get(f"/libraries/{lib_id}").status_code == 200
-        assert client.get("/memcloud/overview").status_code == 200
-        assert client.get("/memcloud/memory").status_code == 200
-        assert client.get("/memcloud/versions").status_code == 200
-        assert client.get("/memcloud/cluster").status_code == 200
+        assert client.get("/24base/overview").status_code == 200
+        assert client.get("/24base/memory").status_code == 200
+        assert client.get("/24base/versions").status_code == 200
+        assert client.get("/24base/cluster").status_code == 200
         assert (
             client.post(
                 f"/libraries/{lib_id}/chunks/search",
@@ -194,7 +194,7 @@ def test_api_key_auth_enforcement_and_open_mode(monkeypatch: pytest.MonkeyPatch)
         )
         assert (
             client.post(
-                "/memcloud/embed-local", json={"text": "hello", "dim": 8}
+                "/24base/embed-local", json={"text": "hello", "dim": 8}
             ).status_code
             == 200
         )
@@ -220,18 +220,18 @@ def test_api_key_auth_enforcement_and_open_mode(monkeypatch: pytest.MonkeyPatch)
             ("GET", "/admin/snapshots", None),
             ("POST", "/admin/snapshots", {"name": "s1"}),
             ("POST", "/embeddings", {"text": "hello"}),
-            ("POST", "/memcloud/memory/policy", {"policy": "lru"}),
-            ("POST", "/memcloud/memory/evict", None),
-            ("POST", "/memcloud/memory/spill", {"max_chunks": 5}),
-            ("POST", "/memcloud/versions", {"label": "v1"}),
-            ("POST", "/memcloud/versions/1/tamper-demo", None),
-            ("POST", "/memcloud/versions/1/reload", None),
-            ("POST", "/memcloud/restart", {}),
-            ("POST", "/memcloud/cluster/config", {"mode": "sync"}),
-            ("POST", "/memcloud/cluster/sync", None),
-            ("POST", "/memcloud/cluster/nodes/replica-1/stop", None),
-            ("POST", "/memcloud/demo/seed", {"num_vectors": 30, "dim": 8}),
-            ("POST", "/memcloud/autotune", {"memory_limit_kb": 512.0}),
+            ("POST", "/24base/memory/policy", {"policy": "lru"}),
+            ("POST", "/24base/memory/evict", None),
+            ("POST", "/24base/memory/spill", {"max_chunks": 5}),
+            ("POST", "/24base/versions", {"label": "v1"}),
+            ("POST", "/24base/versions/1/tamper-demo", None),
+            ("POST", "/24base/versions/1/reload", None),
+            ("POST", "/24base/restart", {}),
+            ("POST", "/24base/cluster/config", {"mode": "sync"}),
+            ("POST", "/24base/cluster/sync", None),
+            ("POST", "/24base/cluster/nodes/replica-1/stop", None),
+            ("POST", "/24base/demo/seed", {"num_vectors": 30, "dim": 8}),
+            ("POST", "/24base/autotune", {"memory_limit_kb": 512.0}),
             ("DELETE", f"/libraries/{lib_id}/chunks/{chunk_id}", None),
             ("DELETE", f"/libraries/{lib_id}/documents/{doc_id}", None),
             ("DELETE", f"/libraries/{lib_id}", None),
@@ -327,7 +327,7 @@ def test_autotune_endpoint_cosine_euclidean_impossible_and_apply() -> None:
     with TestClient(app) as client:
         # 1. Cosine auto-tune
         res_cos = client.post(
-            "/memcloud/autotune",
+            "/24base/autotune",
             json={
                 "memory_limit_kb": 1024.0,
                 "min_recall_pct": 90.0,
@@ -349,7 +349,7 @@ def test_autotune_endpoint_cosine_euclidean_impossible_and_apply() -> None:
 
         # 2. Euclidean auto-tune
         res_euc = client.post(
-            "/memcloud/autotune",
+            "/24base/autotune",
             json={
                 "memory_limit_kb": 2048.0,
                 "min_recall_pct": 90.0,
@@ -367,7 +367,7 @@ def test_autotune_endpoint_cosine_euclidean_impossible_and_apply() -> None:
 
         # 3. Impossible constraint -> qualified=False + closest_fallback
         res_imp = client.post(
-            "/memcloud/autotune",
+            "/24base/autotune",
             json={
                 "memory_limit_kb": 0.01,
                 "min_recall_pct": 99.0,
@@ -386,7 +386,7 @@ def test_autotune_endpoint_cosine_euclidean_impossible_and_apply() -> None:
 
         # 4. Missing library -> 404
         res_404 = client.post(
-            "/memcloud/autotune",
+            "/24base/autotune",
             json={"library_id": "non-existent-lib"},
         )
         assert res_404.status_code == 404
@@ -405,7 +405,7 @@ def test_autotune_endpoint_cosine_euclidean_impossible_and_apply() -> None:
                 },
             )
         res_apply = client.post(
-            "/memcloud/autotune",
+            "/24base/autotune",
             json={
                 "memory_limit_kb": 1024.0,
                 "min_recall_pct": 90.0,

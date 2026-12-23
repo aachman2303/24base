@@ -1,7 +1,7 @@
-# MemCloud (PS-10) — 2-Minute Judge Pitch & Demo Guide
+# 24base (PS-10) — 2-Minute Judge Pitch & Demo Guide
 
 ## 1. Opening Hook (15 seconds)
-> "Read-heavy cloud datasets waste time re-reading and parsing JSON from disk on every request. **MemCloud** is our cloud-native in-memory data engine that stores vectors in compact **IEEE-754 float32** matrices (**smaller in RAM than JSON on disk**), accelerates queries with **SIMD BLAS + O(1) inverted metadata indexing**, enforces **two-tier memory budgets with cold disk spill**, guarantees **consistent reads across SHA-256 verified restarts**, and scales out across **real independent replica processes**."
+> "Read-heavy cloud datasets waste time re-reading and parsing JSON from disk on every request. **24base** is our cloud-native in-memory data engine that stores vectors in compact **IEEE-754 float32** matrices (**smaller in RAM than JSON on disk**), accelerates queries with **SIMD BLAS + O(1) inverted metadata indexing**, enforces **two-tier memory budgets with cold disk spill**, guarantees **consistent reads across SHA-256 verified restarts**, and scales out across **real independent replica processes**."
 
 ## 2. Live 5-Step Demo Flow (75 seconds)
 1. **Load Demo Dataset** (top bar) → Seeds 4 synthetic datasets (`Float32 SIMD`, `LSH`, `KD-Tree`, `Linear`), builds inverted posting-list indices, commits `v1` with SHA-256, and syncs 3 read replicas.
