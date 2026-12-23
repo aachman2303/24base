@@ -1,7 +1,7 @@
 <div align="center">
 
-<!-- TODO: Add ./assets/banner.png -->
-<img src="./assets/banner.png" alt="24base Banner" width="100%" />
+<!-- 24base Banner -->
+<img src="./assets/banner.jpg" alt="24base Banner" width="100%" />
 
 # 24base
 

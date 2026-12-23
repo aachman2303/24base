@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MemCloud — 3D In-Memory Engine</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23171B20'/%3E%3Cpolygon points='16,6 26,11.5 26,20.5 16,26 6,20.5 6,11.5' fill='none' stroke='%23A6BEDE' stroke-width='2'/%3E%3Cpolygon points='16,6 26,11.5 16,17 6,11.5' fill='%23224B8F'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <!-- Architectural Hairline Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview" id="brand-home">
+        <svg class="brand-mark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,2 21,7 12,12 3,7" fill="#224B8F"/>
+          <polygon points="3,7 12,12 12,22 3,17" fill="#171B20"/>
+          <polygon points="21,7 12,12 12,22 21,17" fill="#4A5058"/>
+        </svg>
+        <span>MEMCLOUD</span>
+      </a>
+
+      <nav class="nav" role="tablist" aria-label="Console views">
+        <button class="nav-item active" role="tab" aria-selected="true" data-view="overview" type="button">3D Engine</button>
+        <button class="nav-item" role="tab" aria-selected="false" data-view="race" type="button">Live Race</button>
+        <button class="nav-item" role="tab" aria-selected="false" data-view="query" type="button">Search Lab</button>
+        <button class="nav-item" role="tab" aria-selected="false" data-view="memory" type="button">Memory</button>
+        <button class="nav-item" role="tab" aria-selected="false" data-view="versions" type="button">Recovery</button>
+        <button class="nav-item" role="tab" aria-selected="false" data-view="cluster" type="button">Cluster</button>
+        <button class="nav-item" role="tab" aria-selected="false" data-view="benchmarks" type="button">Benchmarks</button>
+      </nav>
+
+      <div class="topbar-right">
+        <span class="status-text mono" id="top-status">v0 · 3/3</span>
+        <div class="btn-group" style="gap:4px;flex-wrap:nowrap">
+          <input id="api-key-input" type="password" placeholder="API key…" aria-label="MemCloud API Key" autocomplete="off" style="width:108px;height:28px;padding:3px 8px;font-size:12px;font-family:var(--mono);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xs)">
+          <button class="btn btn-sm btn-ghost" id="btn-api-key-save" type="button" title="Save or clear API key in browser storage">Unlock</button>
+        </div>
+        <button class="btn btn-sm btn-ghost" id="btn-open-cmd" type="button" aria-label="Command palette">⌘K</button>
+        <button class="btn btn-sm btn-solid" id="btn-seed-demo" type="button">Load Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner banner-error hidden" id="global-error" role="alert">
+    <span id="global-error-text"></span>
+    <button class="btn-link" id="btn-dismiss-error" type="button">Dismiss</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       1. FULL-VIEWPORT INTERACTIVE 3D STUDIO STAGE
+       ══════════════════════════════════════════════════ -->
+  <section class="view active" id="view-overview" aria-label="Interactive 3D MemCloud Stage">
+    <div class="stage-3d" id="stage-3d">
+      <canvas id="canvas-3d" aria-label="Interactive 3D model of MemCloud. Drag to orbit, scroll to zoom, click any part to inspect."></canvas>
+
+      <!-- Top-left scene caption (frameless directly on studio floor) -->
+      <div class="hud hud-tl">
+        <h1 class="stage-title" id="stage-title">Memory Architecture</h1>
+        <p class="stage-hint" id="stage-hint">Drag to orbit · Scroll to zoom · Click any layer to inspect</p>
+      </div>
+
+      <!-- Top-right camera controls -->
+      <div class="hud hud-tr">
+        <label class="explode-ctrl" id="explode-wrap">
+          <span>Explode</span>
+          <input id="stage-explode" type="range" min="0" max="100" value="55" aria-label="Explode 3D stack spacing">
+        </label>
+        <button class="hud-btn active" id="btn-auto-rotate" type="button" aria-pressed="true">Orbit</button>
+        <button class="hud-btn" id="btn-reset-cam" type="button">Reset</button>
+      </div>
+
+      <!-- Optional vector category legend (Vectors mode only) -->
+      <div class="hud hud-legend hidden" id="stage-vec-legend" aria-label="Vector categories"></div>
+
+      <!-- Bottom-left live telemetry (raw numbers, zero SaaS card shell) -->
+      <div class="hud hud-bl" id="stage-telemetry">
+        <div class="telem-item">
+          <span class="telem-val" id="t-speed">—</span>
+          <span class="telem-lbl">vs SQLite</span>
+        </div>
+        <div class="telem-sep" aria-hidden="true"></div>
+        <div class="telem-item">
+          <span class="telem-val" id="t-size">—</span>
+          <span class="telem-lbl">INT8 smaller</span>
+        </div>
+        <div class="telem-sep" aria-hidden="true"></div>
+        <div class="telem-item">
+          <span class="telem-val" id="t-recall">—</span>
+          <span class="telem-lbl">Recall@10</span>
+        </div>
+      </div>
+
+      <!-- Bottom-center 5-mode physical switch -->
+      <div class="hud hud-bc" role="tablist" aria-label="3D view modes">
+        <button class="mode-tab active" role="tab" aria-selected="true" data-mode="stack" type="button">Stack</button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="compress" type="button">Compress</button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="vectors" type="button">Vectors</button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="cluster" type="button">Cluster</button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="crash" type="button">Crash</button>
+      </div>
+
+      <!-- Bottom-right contextual action -->
+      <div class="hud hud-br">
+        <button class="btn btn-sm btn-ghost hidden" id="btn-stage-secondary" type="button">Bring All Online</button>
+        <button class="btn btn-sm btn-primary" id="btn-stage-action" type="button">Open Live Race</button>
+      </div>
+
+      <!-- Dynamic hover tooltip -->
+      <div class="stage-tooltip hidden" id="stage-tooltip"></div>
+
+      <!-- Slide-in CAD Inspector Drawer (hidden until a 3D part is clicked or action runs) -->
+      <aside class="inspector hidden" id="stage-inspector" aria-label="Part inspector">
+        <div class="inspector-head">
+          <div>
+            <div class="inspector-title" id="insp-title">Selected Part</div>
+            <div class="inspector-sub mono" id="insp-sub"></div>
+          </div>
+          <button class="hud-btn" id="btn-close-insp" type="button" aria-label="Close inspector">×</button>
+        </div>
+        <div class="inspector-body" id="insp-body"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       2. LIVE RACE (SSE)
+       ══════════════════════════════════════════════════ -->
+  <section class="view" id="view-race" aria-label="Live Race">
+    <div class="wb-wrap">
+      <div class="wb-head">
+        <div>
+          <h1>Live Head-to-Head Race</h1>
+          <p>Streams the same queries simultaneously against SQLite on disk and MemCloud in RAM over Server-Sent Events.</p>
+        </div>
+        <div class="btn-group">
+          <span class="pill pill-neutral" id="race-status">Ready</span>
+          <button class="btn btn-primary" id="btn-start-race" type="button">Start Live Race</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Race Settings</h2>
+          <div class="btn-group">
+            <label class="field-inline"><span>Items</span><select id="race-vectors" class="select-compact"><option value="400">400</option><option value="600" selected>600</option><option value="1000">1,000</option></select></label>
+            <label class="field-inline"><span>Queries</span><select id="race-queries" class="select-compact"><option value="20">20</option><option value="35" selected>35</option><option value="60">60</option></select></label>
+          </div>
+        </div>
+        <div class="race-lanes">
+          <div class="race-lane">
+            <div class="race-lane-head"><span class="race-name">SQLite on Disk (JSON text)</span><span class="race-metrics"><strong id="race-ms-sqlite">0.00 ms</strong> · <span id="race-kb-sqlite">—</span></span></div>
+            <div class="race-track"><div class="race-bar sqlite" id="race-bar-sqlite" style="width:0%"></div></div>
+          </div>
+          <div class="race-lane">
+            <div class="race-lane-head"><span class="race-name">MemCloud Float32 SIMD (100% exact)</span><span class="race-metrics"><span class="pill pill-ok hidden" id="race-spd-simd"></span><strong id="race-ms-simd">0.00 ms</strong> · <span id="race-kb-simd">—</span></span></div>
+            <div class="race-track"><div class="race-bar simd" id="race-bar-simd" style="width:0%"></div></div>
+          </div>
+          <div class="race-lane">
+            <div class="race-lane-head"><span class="race-name">MemCloud INT8 Compact (1 B/dim)</span><span class="race-metrics"><span class="pill pill-ok hidden" id="race-spd-int8"></span><strong id="race-ms-int8">0.00 ms</strong> · <span id="race-kb-int8">—</span></span></div>
+            <div class="race-track"><div class="race-bar int8" id="race-bar-int8" style="width:0%"></div></div>
+          </div>
+          <div class="race-lane">
+            <div class="race-lane-head"><span class="race-name">MemCloud Repeat Query Cache</span><span class="race-metrics"><span class="pill pill-ok hidden" id="race-spd-cache"></span><strong id="race-ms-cache">0.000 ms</strong> · <span>instant</span></span></div>
+            <div class="race-track"><div class="race-bar cache" id="race-bar-cache" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div id="race-summary" class="burst-summary hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       3. SEARCH LAB (Radar + Query Plan + MemSQL)
+       ══════════════════════════════════════════════════ -->
+  <section class="view" id="view-query" aria-label="Search Lab">
+    <div class="wb-wrap">
+      <div class="wb-head">
+        <div>
+          <h1>Search Lab &amp; MemSQL</h1>
+          <p>Run similarity searches with metadata filters, inspect proximity on the radar, or execute hybrid SQL queries.</p>
+        </div>
+      </div>
+
+      <div class="grid-query">
+        <div class="panel">
+          <div class="panel-head"><h2>Search Controls</h2></div>
+          <form id="query-form" class="form-stack">
+            <label class="field"><span>Library</span><select id="q-library" required></select></label>
+            <div class="field-row">
+              <label class="field"><span>Index</span><select id="q-algo"><option value="vectorized">Float32 SIMD (exact)</option><option value="hnsw">HNSW (graph ANN)</option><option value="quantized_int8">INT8 Compact (4× smaller)</option><option value="binary_hamming">1-Bit Tiny (32× smaller)</option><option value="linear">Linear Python</option><option value="kdtree">KD-Tree (euclidean)</option><option value="lsh">LSH (cosine)</option></select></label>
+              <label class="field"><span>Metric</span><select id="q-metric"><option value="cosine">cosine</option><option value="euclidean">euclidean</option></select></label>
+              <button class="btn btn-ghost align-end" id="btn-rebuild-index" type="button">Build Index</button>
+            </div>
+            <label class="field"><span>Query Text (embedded offline)</span><input id="q-text" type="text" value="cloud dataset shard in us-east hot tier"></label>
+            <div class="field-row">
+              <label class="field"><span>Top-k</span><input id="q-k" type="number" min="1" max="50" value="8"></label>
+              <label class="field"><span>Filter Mode</span><select id="q-filter-mode"><option value="auto">auto (exact fallback)</option><option value="pre">pre-filter</option><option value="post">post-filter</option></select></label>
+              <label class="field"><span>Routing</span><select id="q-routing"><option value="primary_only" selected>primary_only (cache demo)</option><option value="round_robin">round_robin</option><option value="least_loaded">least_loaded</option><option value="version_pinned">version_pinned</option></select></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>category</span><select id="q-cat"><option value="">Any</option><option value="cloud">cloud</option><option value="storage">storage</option><option value="ml-infra">ml-infra</option><option value="security">security</option><option value="analytics">analytics</option><option value="edge">edge</option></select></label>
+              <label class="field"><span>region</span><select id="q-region"><option value="">Any</option><option value="us-east">us-east</option><option value="eu-west">eu-west</option><option value="ap-south">ap-south</option><option value="us-west">us-west</option></select></label>
+              <label class="field"><span>tier</span><select id="q-tier"><option value="">Any</option><option value="hot">hot</option><option value="warm">warm</option></select></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Predicate</span><select id="q-pred-field"><option value="">None</option><option value="category">category</option><option value="region">region</option><option value="tier">tier</option></select></label>
+              <label class="field"><span>Operator</span><select id="q-pred-op"><option value="prefix">prefix</option><option value="contains">contains</option><option value="in">in (csv)</option><option value="ne">ne</option><option value="eq">eq</option></select></label>
+              <label class="field"><span>Value</span><input id="q-pred-val" type="text" placeholder="e.g. us- or cloud,edge"></label>
+            </div>
+            <div class="form-actions">
+              <label class="checkbox-inline"><input id="q-use-cache" type="checkbox" checked><span>Use query cache</span></label>
+              <div class="btn-group">
+                <button class="btn btn-ghost" id="btn-sample-query" type="button">First Vector</button>
+                <button class="btn btn-primary" type="submit" id="btn-run-query">Run Search</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Similarity Radar</h2><span class="pill pill-neutral" id="qp-status">Idle</span></div>
+          <div class="radar-stage"><canvas id="cosine-radar-canvas" aria-label="Similarity bullseye radar"></canvas></div>
+          <div class="radar-readout" id="radar-readout">Run a search to plot matches around your query at the center.</div>
+        </div>
+      </div>
+
+      <div class="panel"><div class="panel-head"><h2>Query Execution Plan</h2></div><div id="qp-wrap" class="empty-state">Run a search to see latency, serving node, and cache status.</div></div>
+      <div class="panel"><div class="panel-head"><h2>Results</h2><span class="stat-note" id="q-results-meta">0 results</span></div><div id="q-results-wrap" class="empty-state">No search run yet.</div></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>MemSQL Playground</h2>
+          <div class="chip-row">
+            <button class="btn btn-sm btn-ghost" data-sql="SELECT text, category, region, tier, score FROM simd-float32-catalog SIMILAR TO 'cloud dataset shard' WHERE region LIKE 'us-%' AND tier = 'hot' LIMIT 5" type="button">Hybrid Vector + SQL</button>
+            <button class="btn btn-sm btn-ghost" data-sql="SELECT category, COUNT(*) FROM simd-float32-catalog GROUP BY category ORDER BY COUNT(*) DESC" type="button">GROUP BY Category</button>
+            <button class="btn btn-sm btn-ghost" data-sql="SELECT chunk_id, region, category, text FROM simd-float32-catalog WHERE category IN ('cloud', 'security') LIMIT 6" type="button">IN Filter</button>
+          </div>
+        </div>
+        <form id="memsql-form" class="form-stack">
+          <textarea class="sql-input" id="memsql-input" spellcheck="false">SELECT text, category, region, tier, score FROM simd-float32-catalog SIMILAR TO 'cloud dataset shard' WHERE region LIKE 'us-%' AND tier = 'hot' LIMIT 5</textarea>
+          <div class="form-actions">
+            <span class="stat-note mono" id="memsql-plan-line">SELECT · SIMILAR TO · WHERE · GROUP BY · LIMIT</span>
+            <button class="btn btn-primary" type="submit">Run SQL</button>
+          </div>
+        </form>
+        <div id="memsql-output" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       4. MEMORY & EVICTION
+       ══════════════════════════════════════════════════ -->
+  <section class="view" id="view-memory" aria-label="Memory">
+    <div class="wb-wrap">
+      <div class="wb-head">
+        <div>
+          <h1>Memory &amp; Tiered Spill</h1>
+          <p>Enforce hard RAM budgets, evict cold caches automatically, or spill cold vectors to compact binary files on disk.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Budget Controls</h2><span class="pill pill-accent" id="mem-policy-pill">lru</span></div>
+          <div class="form-stack">
+            <div class="mem-breakdown-bar"><div class="seg seg-data" id="mem-seg-data"></div><div class="seg seg-index" id="mem-seg-index"></div><div class="seg seg-cache" id="mem-seg-cache"></div></div>
+            <div class="legend-row">
+              <span><i class="dot dot-data"></i>Data <strong id="mem-data-val">0 B</strong></span>
+              <span><i class="dot dot-index"></i>Indices <strong id="mem-index-val">0 B</strong></span>
+              <span><i class="dot dot-cache"></i>Cache <strong id="mem-cache-val">0 B</strong></span>
+              <span>Used / Limit <strong id="mem-limit-val">0 B / 64 MB</strong></span>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Budget (KB)</span><input id="mem-limit-kb" type="number" min="16" max="524288" step="64" value="65536"></label>
+              <label class="field"><span>Policy</span><select id="mem-policy-select"><option value="lru">LRU (oldest first)</option><option value="lfu">LFU (least used)</option><option value="none">Strict (HTTP 507)</option></select></label>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-primary" id="btn-apply-mem" type="button">Apply Policy</button>
+              <button class="btn btn-ghost" id="btn-manual-evict" type="button">Evict Cold Cache</button>
+              <button class="btn btn-ghost" id="btn-spill-cold" type="button">Spill Cold Vectors</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Live Counters</h2></div>
+          <div class="kv-grid">
+            <div class="kv-item"><span class="stat-label">Utilization</span><span class="kv-val" id="mem-util">0%</span></div>
+            <div class="kv-item"><span class="stat-label">Float32 Savings</span><span class="kv-val" id="mem-f32-save">0%</span></div>
+            <div class="kv-item"><span class="stat-label">Evictions</span><span class="kv-val" id="mem-evictions">0</span></div>
+            <div class="kv-item"><span class="stat-label">Hot / Spilled</span><span class="kv-val" id="mem-hot-spilled">0 / 0</span></div>
+            <div class="kv-item"><span class="stat-label">Spill On Disk</span><span class="kv-val" id="mem-spill-bytes">0 B</span></div>
+            <div class="kv-item"><span class="stat-label">Spill Reloads</span><span class="kv-val" id="mem-spill-reloads">0</span></div>
+            <div class="kv-item"><span class="stat-label">Rejected Writes</span><span class="kv-val" id="mem-rejected">0</span></div>
+            <div class="kv-item"><span class="stat-label">Cache Hits</span><span class="kv-val" id="mem-cache-hits">0</span></div>
+            <div class="kv-item"><span class="stat-label">Cache Misses</span><span class="kv-val" id="mem-cache-misses">0</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Memory by Library</h2></div><div id="mem-libs-table"></div></div>
+      <div class="panel"><div class="panel-head"><h2>Recent Evictions</h2></div><div id="mem-eviction-log"></div></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       5. RECOVERY & VERSIONS
+       ══════════════════════════════════════════════════ -->
+  <section class="view" id="view-versions" aria-label="Recovery">
+    <div class="wb-wrap">
+      <div class="wb-head">
+        <div>
+          <h1>Versions &amp; Crash Recovery</h1>
+          <p>Commit immutable SHA-256 snapshots, test 1-byte tamper detection, diff versions, or simulate a full restart.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Save New Snapshot</h2></div>
+          <form id="version-form" class="field-row">
+            <label class="field flex-1"><span>Label</span><input id="ver-label" type="text" placeholder="e.g. before-demo" maxlength="120"></label>
+            <button class="btn btn-primary align-end" type="submit">Commit</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Crash + Consistency Proof</h2><button class="btn btn-sm btn-solid" id="btn-run-restart-here" type="button">Simulate Restart</button></div>
+          <div id="restart-proof-wrap" class="empty-state">Wipes RAM, restores the latest verified snapshot, and checks search results match identically.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Saved Versions</h2>
+          <div class="btn-group">
+            <span class="stat-note mono" id="ver-current-note">Active: v0</span>
+            <button class="btn btn-sm btn-danger" id="btn-tamper-demo" type="button">Test 1-Byte Tamper</button>
+          </div>
+        </div>
+        <div id="tamper-result-wrap" class="hidden" style="margin-bottom:14px"></div>
+        <div id="versions-table-wrap"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Compare Two Versions</h2>
+          <div class="btn-group">
+            <input id="diff-from" type="number" min="1" value="1" style="width:72px" aria-label="From version">
+            <span class="stat-note">→</span>
+            <input id="diff-to" type="number" min="1" value="2" style="width:72px" aria-label="To version">
+            <button class="btn btn-sm btn-ghost" id="btn-run-diff" type="button">Compare</button>
+          </div>
+        </div>
+        <div id="diff-output" class="empty-state">Pick two version numbers to see what was added, removed, or changed.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       6. CLUSTER
+       ══════════════════════════════════════════════════ -->
+  <section class="view" id="view-cluster" aria-label="Cluster">
+    <div class="wb-wrap">
+      <div class="wb-head">
+        <div>
+          <h1>Replica Cluster</h1>
+          <p>Test read failover across 3 replicas, switch between sync and async replication, or probe separate OS-process nodes.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Cluster Map</h2>
+          <div class="btn-group">
+            <select id="cl-mode" class="select-compact" aria-label="Replication mode"><option value="sync">sync</option><option value="async">async</option></select>
+            <button class="btn btn-sm btn-ghost" id="btn-apply-repl" type="button">Save Mode</button>
+            <button class="btn btn-sm btn-ghost" id="btn-sync-cluster" type="button">Sync All</button>
+            <button class="btn btn-sm btn-ghost" id="btn-probe-live" type="button">Probe Live PIDs</button>
+            <button class="btn btn-sm btn-primary" id="btn-burst-reads" type="button">Send 20 Reads</button>
+          </div>
+        </div>
+        <div id="cluster-svg-wrap" class="topology-stage"></div>
+        <div id="burst-result-wrap" class="burst-summary hidden"></div>
+        <div id="live-probe-wrap" class="burst-summary hidden"></div>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Nodes &amp; Controls</h2></div><div id="cluster-table-wrap"></div></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════
+       7. BENCHMARKS
+       ══════════════════════════════════════════════════ -->
+  <section class="view" id="view-benchmarks" aria-label="Benchmarks">
+    <div class="wb-wrap">
+      <div class="wb-head">
+        <div>
+          <h1>Benchmarks vs SQLite</h1>
+          <p>Run all 9 engines side by side on the exact same dataset and inspect real speed, memory size, and accuracy.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Self-Tuning Auto-Tuner</h2>
+          <span class="pill pill-accent">7 Candidates</span>
+        </div>
+        <form id="autotune-form" class="bench-controls">
+          <label class="field"><span>Memory Limit (KB)</span><input id="at-memory-kb" type="number" min="0.01" step="any" value="512"></label>
+          <label class="field"><span>Target Recall@k (%)</span><input id="at-recall-pct" type="number" min="0" max="100" step="0.5" value="95"></label>
+          <label class="field"><span>Metric</span><select id="at-metric"><option value="cosine" selected>cosine</option><option value="euclidean">euclidean</option></select></label>
+          <label class="field"><span>Target Library</span><select id="at-library"><option value="">Synthetic (500 × 32D)</option></select></label>
+          <label class="checkbox-inline align-end" style="padding-bottom:7px"><input id="at-apply" type="checkbox"><span>Apply winner to library</span></label>
+          <button class="btn btn-solid align-end" id="btn-run-autotune" type="submit">Run Auto-Tune</button>
+        </form>
+        <div id="autotune-summary" class="burst-summary hidden"></div>
+        <div id="autotune-table-wrap" class="empty-state" style="margin-top:12px">Set memory and recall constraints and click <strong>Run Auto-Tune</strong> to benchmark all 7 candidate indexes.</div>
+      </div>
+      <div class="panel">
+        <form id="bench-form" class="bench-controls">
+          <label class="field"><span>Items</span><select id="b-vectors"><option value="200">200</option><option value="500" selected>500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="10000">10,000</option></select></label>
+          <label class="field"><span>Dimensions</span><select id="b-dim"><option value="16">16</option><option value="32" selected>32</option><option value="64">64</option><option value="128">128</option></select></label>
+          <label class="field"><span>Queries</span><select id="b-queries"><option value="15">15</option><option value="25">25</option><option value="40" selected>40</option><option value="80">80</option></select></label>
+          <label class="field"><span>Top-k</span><input id="b-k" type="number" min="1" max="50" value="10"></label>
+          <button class="btn btn-primary align-end" id="btn-run-bench" type="submit">Run Benchmark</button>
+          <button class="btn btn-ghost align-end" id="btn-copy-md" type="button" disabled>Copy Table</button>
+        </form>
+      </div>
+      <div class="grid-2">
+        <div class="panel"><div class="panel-head"><h2>Median Latency (ms, log scale)</h2></div><div id="bench-lat-chart" class="empty-state">Run a benchmark to measure latency.</div></div>
+        <div class="panel"><div class="panel-head"><h2>Throughput (QPS, log scale)</h2></div><div id="bench-qps-chart" class="empty-state">Run a benchmark to measure throughput.</div></div>
+      </div>
+      <div class="panel"><div class="panel-head"><h2>Storage Footprint (KB, smaller is better)</h2></div><div id="bench-mem-chart" class="empty-state">Run a benchmark to compare sizes.</div></div>
+      <div class="panel"><div class="panel-head"><h2>Speed vs Size Sweet Spot</h2><span class="stat-note">Hover any dot</span></div><div id="bench-pareto-wrap" class="empty-state">Run a benchmark to plot every engine.</div></div>
+      <div class="panel"><div class="panel-head"><h2>Full Results Table</h2><span class="stat-note" id="bench-meta">No run yet</span></div><div id="bench-table-wrap" class="empty-state">Click <strong>Run Benchmark</strong> to populate all 9 rows.</div></div>
+    </div>
+  </section>
+
+  <!-- Command Palette -->
+  <dialog class="cmd-palette" id="cmd-palette" aria-label="Command palette">
+    <div class="cmd-search-wrap">
+      <input id="cmd-input" type="text" placeholder="Jump to a view, 3D mode, or run a demo action…" autocomplete="off">
+      <span class="kbd">Esc</span>
+    </div>
+    <div class="cmd-list" id="cmd-list" role="listbox"></div>
+    <div class="cmd-footer"><span>Keys: 1–7 views · ↑/↓ move · Enter run</span><span>MEMCLOUD</span></div>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script src="/static/mem3d.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

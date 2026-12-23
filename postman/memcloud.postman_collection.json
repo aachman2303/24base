@@ -1,0 +1,820 @@
+{
+  "info": {
+    "_postman_id": "a7c8d9e0-1b2c-4d3e-8f4a-5b6c7d8e9f01",
+    "name": "MemCloud Vector & Data Engine (PS-10)",
+    "description": "Complete Postman v2.1 collection for MemCloud covering Health, Libraries/Documents/Chunks CRUD & Search, HNSW/SIMD/INT8/Binary/LSH/KD-Tree Indexing, Admin Snapshots, Cohere Embeddings, Auto-Tuner, Benchmarks, MemSQL, Memory Tiering, Versioning, and Cluster operations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000", "type": "string" },
+    { "key": "apiKey", "value": "", "type": "string" },
+    { "key": "libraryId", "value": "", "type": "string" },
+    { "key": "documentId", "value": "", "type": "string" },
+    { "key": "chunkId", "value": "", "type": "string" },
+    { "key": "snapshotId", "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "X-API-Key", "type": "string" },
+      { "key": "value", "value": "{{apiKey}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health & Embeddings",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Create Embedding (Cohere v2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"MemCloud in-memory vector search with HNSW and INT8 quantization\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/embeddings",
+              "host": ["{{baseUrl}}"],
+              "path": ["embeddings"]
+            }
+          }
+        },
+        {
+          "name": "Create Local Deterministic Embedding",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"cloud dataset shard in us-east hot tier\",\n  \"dim\": 32\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/embed-local",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "embed-local"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Libraries, Documents, Chunks & Indices",
+      "item": [
+        {
+          "name": "Create Library",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"demo-corpus\",\n  \"description\": \"Sample vector library\",\n  \"metadata\": { \"env\": \"prod\" }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libraries/",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", ""]
+            }
+          }
+        },
+        {
+          "name": "List Libraries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Library",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Library",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated library description\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Library",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Architecture Notes\",\n  \"description\": \"MemCloud design doc\",\n  \"metadata\": { \"category\": \"cloud\" }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/documents",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "List Documents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/documents",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "documents"]
+            }
+          }
+        },
+        {
+          "name": "Get Document",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/documents/{{documentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "documents", "{{documentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Document",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Architecture Notes\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/documents/{{documentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "documents", "{{documentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Document",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/documents/{{documentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "documents", "{{documentId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Chunk",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document_id\": \"{{documentId}}\",\n  \"text\": \"Vector chunk in us-east hot tier\",\n  \"embedding\": [0.9, 0.1, 0.0, 0.0],\n  \"metadata\": { \"category\": \"cloud\", \"region\": \"us-east\", \"tier\": \"hot\" }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/chunks",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "chunks"]
+            }
+          }
+        },
+        {
+          "name": "List Chunks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/chunks",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "chunks"]
+            }
+          }
+        },
+        {
+          "name": "Get Chunk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/chunks/{{chunkId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "chunks", "{{chunkId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Chunk",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Updated vector chunk text\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/chunks/{{chunkId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "chunks", "{{chunkId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Chunk",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/chunks/{{chunkId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "chunks", "{{chunkId}}"]
+            }
+          }
+        },
+        {
+          "name": "Build / Replace Index (HNSW)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"algorithm\": \"hnsw\",\n  \"metric\": \"cosine\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/index",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "index"]
+            }
+          }
+        },
+        {
+          "name": "Get Index Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/index",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "index"]
+            }
+          }
+        },
+        {
+          "name": "Delete Index",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/index",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "index"]
+            }
+          }
+        },
+        {
+          "name": "Search Chunks",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vector\": [0.9, 0.1, 0.0, 0.0],\n  \"k\": 5,\n  \"metadata_filters\": {},\n  \"where\": [\n    { \"field\": \"region\", \"op\": \"prefix\", \"value\": \"us-\" }\n  ],\n  \"filter_mode\": \"auto\",\n  \"use_cache\": true,\n  \"routing\": \"round_robin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/libraries/{{libraryId}}/chunks/search",
+              "host": ["{{baseUrl}}"],
+              "path": ["libraries", "{{libraryId}}", "chunks", "search"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Snapshots",
+      "item": [
+        {
+          "name": "List Snapshots",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/snapshots",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "snapshots"]
+            }
+          }
+        },
+        {
+          "name": "Create Snapshot",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"manual-checkpoint\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/snapshots",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "snapshots"]
+            }
+          }
+        },
+        {
+          "name": "Get Snapshot",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/snapshots/{{snapshotId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "snapshots", "{{snapshotId}}"]
+            }
+          }
+        },
+        {
+          "name": "Restore Snapshot",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/snapshots/{{snapshotId}}/restore",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "snapshots", "{{snapshotId}}", "restore"]
+            }
+          }
+        },
+        {
+          "name": "Delete Snapshot",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/admin/snapshots/{{snapshotId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "snapshots", "{{snapshotId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "MemCloud Engine, Auto-Tuner & Benchmarks",
+      "item": [
+        {
+          "name": "Engine Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/overview",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "overview"]
+            }
+          }
+        },
+        {
+          "name": "Seed Demo Datasets",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"num_vectors\": 240,\n  \"dim\": 32\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/demo/seed",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "demo", "seed"]
+            }
+          }
+        },
+        {
+          "name": "Run Self-Tuning Auto-Tuner",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memory_limit_kb\": 512.0,\n  \"min_recall_pct\": 95.0,\n  \"metric\": \"cosine\",\n  \"num_vectors\": 500,\n  \"dim\": 32,\n  \"num_queries\": 30,\n  \"k\": 10,\n  \"seed\": 42,\n  \"library_id\": null,\n  \"apply_to_library\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/autotune",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "autotune"]
+            }
+          }
+        },
+        {
+          "name": "Run 9-Engine Benchmark (500 x 32D or 10000 x 128D)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"num_vectors\": 500,\n  \"dim\": 32,\n  \"num_queries\": 40,\n  \"k\": 10,\n  \"seed\": 42\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/benchmarks/run",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "benchmarks", "run"]
+            }
+          }
+        },
+        {
+          "name": "Get Latest Benchmark",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/benchmarks/latest",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "benchmarks", "latest"]
+            }
+          }
+        },
+        {
+          "name": "Execute MemSQL Query",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"SELECT text, category, region, tier, score FROM simd-float32-catalog SIMILAR TO 'cloud dataset shard' WHERE region LIKE 'us-%' AND tier = 'hot' LIMIT 5\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/sql",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "sql"]
+            }
+          }
+        },
+        {
+          "name": "Live Race SSE Stream",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/race/stream?num_vectors=600&dim=32&num_queries=35&k=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "race", "stream"],
+              "query": [
+                { "key": "num_vectors", "value": "600" },
+                { "key": "dim", "value": "32" },
+                { "key": "num_queries", "value": "35" },
+                { "key": "k", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Memory, Versions & Cluster",
+      "item": [
+        {
+          "name": "Get Memory Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/memory",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "memory"]
+            }
+          }
+        },
+        {
+          "name": "Update Memory Policy",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit_bytes\": 67108864,\n  \"policy\": \"lru\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/memory/policy",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "memory", "policy"]
+            }
+          }
+        },
+        {
+          "name": "Manual Cold Cache Eviction",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/memory/evict",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "memory", "evict"]
+            }
+          }
+        },
+        {
+          "name": "Spill Cold Vectors to Disk (.f32)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"max_chunks\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/memory/spill",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "memory", "spill"]
+            }
+          }
+        },
+        {
+          "name": "List Versions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/versions",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "versions"]
+            }
+          }
+        },
+        {
+          "name": "Commit Immutable Version",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"checkpoint\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/versions",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "versions"]
+            }
+          }
+        },
+        {
+          "name": "Diff Two Versions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/versions/diff?from_v=1&to_v=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "versions", "diff"],
+              "query": [
+                { "key": "from_v", "value": "1" },
+                { "key": "to_v", "value": "2" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verify Version SHA-256",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/versions/1/verify",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "versions", "1", "verify"]
+            }
+          }
+        },
+        {
+          "name": "Run 1-Byte Tamper Demo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/versions/1/tamper-demo",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "versions", "1", "tamper-demo"]
+            }
+          }
+        },
+        {
+          "name": "Atomic Reload Version",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/versions/1/reload",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "versions", "1", "reload"]
+            }
+          }
+        },
+        {
+          "name": "Simulate Crash & Recovery Restart",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/restart",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "restart"]
+            }
+          }
+        },
+        {
+          "name": "Get Node Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/node-info",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "node-info"]
+            }
+          }
+        },
+        {
+          "name": "Get Cluster Topology",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/cluster",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "cluster"]
+            }
+          }
+        },
+        {
+          "name": "Probe Live Multi-Process Replicas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/cluster/live-probe",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "cluster", "live-probe"]
+            }
+          }
+        },
+        {
+          "name": "Configure Cluster Replication",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"sync\",\n  \"lag_ms\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/cluster/config",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "cluster", "config"]
+            }
+          }
+        },
+        {
+          "name": "Sync All Cluster Replicas",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/cluster/sync",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "cluster", "sync"]
+            }
+          }
+        },
+        {
+          "name": "Control Replica Node (stop / restart)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-API-Key", "value": "{{apiKey}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/cluster/nodes/replica-1/stop",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "cluster", "nodes", "replica-1", "stop"]
+            }
+          }
+        },
+        {
+          "name": "Run Cluster Read Burst",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-API-Key", "value": "{{apiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"library_id\": \"{{libraryId}}\",\n  \"vector\": [0.9, 0.1, 0.0, 0.0],\n  \"k\": 5,\n  \"requests_count\": 20,\n  \"routing\": \"round_robin\",\n  \"use_cache\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/memcloud/cluster/burst",
+              "host": ["{{baseUrl}}"],
+              "path": ["memcloud", "cluster", "burst"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
