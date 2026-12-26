@@ -1,8 +1,5 @@
 <div align="center">
 
-<!-- 24base Banner -->
-<img src="./assets/banner.jpg" alt="24base Banner" width="100%" />
-
 # 24base
 
 *Self-tuning in-memory vector engine that beats disk on speed and size.*
