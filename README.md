@@ -15,6 +15,16 @@
 
 </div>
 
+<br />
+
+<div align="center">
+  <a href="./assets/24base-demo.mp4">
+    <img src="./assets/24base-demo.gif" alt="24base 25s Launch Video — Click to watch full 1080p MP4 with audio" width="100%" />
+  </a>
+  <br />
+  <sub><a href="./assets/24base-demo.mp4"><strong>▶ Watch full HD launch video (1080p, with audio)</strong></a></sub>
+</div>
+
 ---
 
 ## Overview
